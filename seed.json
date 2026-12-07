@@ -1,0 +1,15 @@
+{
+  "types": {
+    "work": {"name": "Work", "color": "#ff8a1f", "created": 1796670400000},
+    "ares": {"name": "Project Ares", "color": "#1e8bff", "created": 1796670400001},
+    "fitness": {"name": "Fitness", "color": "#2bb24c", "created": 1796670400002}
+  },
+  "items": {
+    "insurance": {"kind": "whenever", "title": "Get health insurance", "type": "", "date": "", "time": "", "days": [], "notes": "Renew it.", "done": false, "created": 1796670400010},
+    "glasses": {"kind": "whenever", "title": "Get glasses", "type": "", "date": "", "time": "", "days": [], "notes": "Another pair.", "done": false, "created": 1796670400011},
+    "moveout": {"kind": "life", "title": "Move out", "type": "", "date": "", "time": "", "days": [], "notes": "", "done": false, "created": 1796670400020},
+    "ares": {"kind": "daily", "title": "Work on Project Ares", "type": "ares", "date": "", "time": "", "days": [], "notes": "", "done": false, "doneOn": [], "created": 1796670400030},
+    "work": {"kind": "daily", "title": "Go to work", "type": "work", "date": "", "time": "", "days": [], "notes": "", "done": false, "doneOn": [], "created": 1796670400031},
+    "workout": {"kind": "daily", "title": "Work out", "type": "fitness", "date": "", "time": "", "days": [], "notes": "", "done": false, "doneOn": [], "created": 1796670400032}
+  }
+}
