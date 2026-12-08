@@ -118,7 +118,12 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 .fab.open .big{transform:rotate(45deg)}
 .mini{display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(40px) scale(.3);transition:transform .38s cubic-bezier(.3,1.5,.5,1),opacity .2s;pointer-events:none;border:0;background:none;padding:0}
 .fab.open .mini{opacity:1;transform:none;pointer-events:auto}
-.fab.open .mini:nth-child(3){transition-delay:.04s}.fab.open .mini:nth-child(2){transition-delay:.08s}.fab.open .mini:nth-child(1){transition-delay:.12s}
+.fab.open .mini:nth-child(4){transition-delay:.04s}.fab.open .mini:nth-child(3){transition-delay:.08s}.fab.open .mini:nth-child(2){transition-delay:.12s}.fab.open .mini:nth-child(1){transition-delay:.16s}
+.accl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.accl button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer;box-shadow:inset 4px 0 0 var(--tc,var(--c1))}
+.accl .ic{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),var(--tc,var(--c1))}
+.accl .ic svg{width:18px;height:18px}
+.accl b{display:block}.accl small{color:var(--soft)}
 .mini span{padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-weight:600;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .mini b{width:52px;height:52px;margin-right:7px;border-radius:50%;display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.9);background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 75%,color-mix(in srgb,var(--c2) 60%,var(--c1)),var(--c1));box-shadow:0 6px 14px rgba(0,50,110,.35)}
 .mini svg{width:24px;height:24px}
@@ -199,6 +204,7 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 </div>
 
 <div class="fab" id="fab">
+  <button class="mini" data-fab="acc" aria-label="Accomplishments"><span>Accomplishments</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/></svg></b></button>
   <button class="mini" data-fab="settings" aria-label="Settings"><span>Settings</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></b></button>
   <button class="mini" data-fab="type" aria-label="New activity type"><span>New type</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5" fill="currentColor"/></svg></b></button>
   <button class="mini" data-fab="goal" aria-label="New goal"><span>New goal</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V3M5 4h12l-3 4 3 4H5"/></svg></b></button>
@@ -374,7 +380,7 @@ const section=(title,hint,kind,body)=>`<section class="panel glass"><h2><span>${
 function listBlock(items,k,opt,emptyText){
   const open=items.filter(i=>!isDone(i,k)),done=items.filter(i=>isDone(i,k));
   let h=open.length?`<ul class="list">${open.map(i=>card(i,k,opt)).join('')}</ul>`:`<p class="empty">${emptyText}</p>`;
-  if(done.length&&!opt.keepDone)h+=`<details class="donebox"><summary>Done (${done.length})</summary><ul class="list">${done.map(i=>card(i,k,opt)).join('')}</ul></details>`;
+  if(done.length&&!opt.keepDone)h+=`<details class="donebox"><summary>Done (${done.length})</summary><p class="hint">Cleared after 30 days.</p><ul class="list">${done.map(i=>card(i,k,opt)).join('')}</ul></details>`;
   return h;
 }
 
@@ -393,8 +399,8 @@ function viewTodo(){
 }
 function viewGoals(){
   const k=key(new Date()),life=list().filter(i=>i.kind==='life').sort((a,b)=>(a.created||0)-(b.created||0));
-  const open=life.filter(i=>!i.done),done=life.filter(i=>i.done);
-  return `<div class="grid">${section('Life goals','Big things for the future.','life',(open.length?`<ul class="list">${open.map(i=>card(i,k,{notes:1,cls:'goal'})).join('')}</ul>`:'<p class="empty">Add a big goal for the future.</p>')+(done.length?`<details class="donebox"><summary>Achieved (${done.length})</summary><ul class="list">${done.map(i=>card(i,k,{notes:1,cls:'goal'})).join('')}</ul></details>`:''))}</div>`;
+  const open=life.filter(i=>!i.done),done=life.filter(i=>i.done&&!i.acc);
+  return `<div class="grid">${section('Life goals','Big things for the future.','life',(open.length?`<ul class="list">${open.map(i=>card(i,k,{notes:1,cls:'goal'})).join('')}</ul>`:'<p class="empty">Add a big goal for the future.</p>')+(done.length?`<details class="donebox"><summary>Achieved (${done.length})</summary><p class="hint">After 30 days these move to Accomplishments in the + menu.</p><ul class="list">${done.map(i=>card(i,k,{notes:1,cls:'goal'})).join('')}</ul></details>`:''))}</div>`;
 }
 const wide=()=>matchMedia('(min-width:900px)').matches;
 function monthLabel(){const a=S.week,b=addDays(a,6),o={month:'long',year:'numeric'};return a.getMonth()===b.getMonth()?a.toLocaleDateString(undefined,o):`${a.toLocaleDateString(undefined,{month:'short'})} – ${b.toLocaleDateString(undefined,{month:'short',year:'numeric'})}`}
@@ -430,7 +436,7 @@ function render(){
   v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():viewCal();
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   if(S.tab==='cal')bindPager(keep);
-  lensDirty();
+  lensDirty();sweepSoon();
 }
 let pst=0,wasWide=null;
 function startMin(k){const t=onDay(k).filter(x=>isT(x.time)).map(x=>toMin(x.time));return Math.max(0,Math.min(7*60,(t.length?Math.min(...t):480)-30))}
@@ -508,10 +514,27 @@ document.addEventListener('keydown',e=>{
 function paintSel(){document.querySelectorAll('.dayb').forEach(b=>{const on=b.dataset.k===S.sel;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('.day').forEach(d=>d.classList.toggle('sel',d.dataset.k===S.sel))}
 function goDay(k,smooth){S.sel=k;const d=parse(k);if(d<S.week||d>=addDays(S.week,7)){S.week=weekOf(d);render();return}paintSel();const p=$('#pager');if(p&&!wide())p.scrollTo({left:Math.round((d-S.week)/864e5)*p.clientWidth,behavior:smooth?'smooth':'auto'})}
 
+/* ---------- 30-day cleanup: done items are deleted, life goals move to Accomplishments ---------- */
+const MONTH=30*864e5;let lastSweep=0,sweepT=0;
+function sweepSoon(){if(sweepT||Date.now()-lastSweep<36e5)return;sweepT=setTimeout(()=>{sweepT=0;sweep()},3000)}
+function sweep(){
+  if(drag)return sweepSoon();lastSweep=Date.now();const now=Date.now();
+  for(const [id,it] of Object.entries(S.items)){
+    if(it.kind==='daily'||!it.done||it.acc||isBub(id,key(new Date()))||[...BUB.values()].some(b=>b.id===id))continue;
+    if(!it.doneAt){save('items',id,{...it,doneAt:now});continue}
+    if(now-it.doneAt<MONTH)continue;
+    if(it.kind==='life')save('items',id,{...it,acc:now});else remove('items',id);
+  }
+}
+function openAcc(){
+  const a=list().filter(i=>i.kind==='life'&&i.done&&i.acc).sort((x,y)=>(y.doneAt||0)-(x.doneAt||0));
+  openSheet(`<h2>Accomplishments</h2><p class="hint">Life goals you finished more than 30 days ago.</p>${a.length?`<ul class="accl">${a.map(i=>{const c=colorOf(i);return`<li><button type="button" data-act="edit" data-id="${esc(i.id)}" ${c?`style="--tc:${c}"`:''}><span class="ic">${'<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6\"/></svg>'}</span><span><b>${esc(i.title)}</b><small>Achieved ${esc(new Date(i.doneAt).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}))}</small></span></button></li>`}).join('')}</ul>`:'<p class="empty">Nothing yet. Finished life goals land here after 30 days in Achieved.</p>'}<div class="row" style="margin-top:14px"><button type="button" class="pill" id="acc-x">Close</button></div>`,()=>{$('#acc-x').onclick=closeSheet});
+}
+
 /* ---------- actions ---------- */
 function toggle(id,k){
   const it=S.items[id];if(!it)return;const n={...it};
-  if(n.kind==='daily'){const s=new Set(n.doneOn||[]);s.has(k)?s.delete(k):s.add(k);n.doneOn=[...s].sort().slice(-120)}else{n.done=!n.done;n.doneAt=n.done?Date.now():0}
+  if(n.kind==='daily'){const s=new Set(n.doneOn||[]);s.has(k)?s.delete(k):s.add(k);n.doneOn=[...s].sort().slice(-120)}else{n.done=!n.done;n.doneAt=n.done?Date.now():0;if(!n.done)delete n.acc}
   save('items',id,n);
 }
 document.addEventListener('click',e=>{
@@ -519,7 +542,7 @@ document.addEventListener('click',e=>{
   if(tl&&!e.target.closest('.blk')){const r=tl.getBoundingClientRect(),m=Math.max(0,Math.min(1410,Math.floor((e.clientY-r.top)/PPM/30)*30));openItem(null,{kind:'due',date:tl.dataset.k,time:toHM(m),dur:60});return}
   const b=e.target.closest('[data-act],[data-tab],[data-fab]');if(!b)return;
   if(b.dataset.tab){if(S.tab!==b.dataset.tab)snd('tab');S.tab=b.dataset.tab;try{history.replaceState(null,'','#'+S.tab)}catch{}render();return}
-  if(b.dataset.fab){closeFab();snd('mini');const f=b.dataset.fab;f==='settings'?openSettings():f==='type'?openType():f==='goal'?openItem(null,{kind:'life'}):openItem(null,S.tab==='cal'?{kind:'due',date:S.sel}:{kind:S.tab==='goals'?'life':'whenever'});return}
+  if(b.dataset.fab){closeFab();snd('mini');const f=b.dataset.fab;f==='acc'?openAcc():f==='settings'?openSettings():f==='type'?openType():f==='goal'?openItem(null,{kind:'life'}):openItem(null,S.tab==='cal'?{kind:'due',date:S.sel}:{kind:S.tab==='goals'?'life':'whenever'});return}
   const a=b.dataset.act;
   if(a==='toggle')checkOff(b);
   else if(a==='edit')openItem(b.dataset.id);
@@ -603,11 +626,11 @@ function fillLens(b){
 }
 function makeBubble(id,k,rc){
   const it=S.items[id],c=colorOf(it)||getComputedStyle(document.documentElement).getPropertyValue('--c1').trim()||'#0a84d6';
-  const R=Math.round(Math.min(62,44+String(it.title).length*.5));
+  const R=48;
   const el=document.createElement('button');el.type='button';el.className='bub';el.style.setProperty('--tc',c);
   el.setAttribute('aria-label',`${it.title}. Tap to finish it. Press Escape to put it back.`);
-  el.innerHTML='<span class="bin"><span class="lens"></span><span class="tint"></span><span class="hl"></span><span class="hl2"></span></span><span class="blab"></span>';
-  el.querySelector('.blab').textContent=it.title;blayer.appendChild(el);
+  el.innerHTML='<span class="bin"><span class="lens"></span><span class="tint"></span><span class="hl"></span><span class="hl2"></span></span>';
+  blayer.appendChild(el);
   const tx=Math.min(innerWidth-2*R,Math.max(0,rc.left+rc.width/2-R)),ty=Math.min(innerHeight-2*R,Math.max(0,rc.top+rc.height/2-R-80));
   const b={key:bkey(id,k),id,k,el,lens:el.querySelector('.lens'),lw:null,R,x:rc.left,y:rc.top,w:rc.width,h:rc.height,vx:0,vy:0,ang:Math.random()*6.28,lastB:0,drag:null,
     morph:{t:0,d:RM.matches?1:440,arc:34,from:{x:rc.left,y:rc.top,w:rc.width,h:rc.height,r:16},to:{x:tx,y:ty,w:2*R,h:2*R,r:R}}};
