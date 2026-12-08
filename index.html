@@ -32,6 +32,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%;background:#7cc8ff;font-size:var(--fs,16px)}
+@media(display-mode:standalone) and (max-width:699px){html{min-height:calc(100% + env(safe-area-inset-top))}#bg{top:-1in;height:calc(150lvh + 2in)}}
 body{margin:0;min-height:100%;color:var(--ink);font:1rem/1.45 var(--font),"Segoe UI","Frutiger",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #bg{position:fixed;top:0;left:0;right:0;height:calc(150lvh + 80px);z-index:-1;background-size:cover;background-position:center top;will-change:transform}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -334,7 +335,8 @@ const BGS={
   lime:['Lime',`linear-gradient(160deg,#e2ff9a,#5fd43a 40%,#0e9f6e 78%,#06778a)`],
   aurora:['Aurora',`radial-gradient(60% 40% at 20% 30%,rgba(80,255,180,.55),transparent),radial-gradient(55% 40% at 85% 20%,rgba(90,160,255,.6),transparent),linear-gradient(180deg,#031c3a,#06466b 60%,#0a8a7a)`]
 };
-const BGBASE={sky:'#bdf0a0',meadow:'#2f9e22',ocean:'#035b88',lime:'#06778a',aurora:'#0a8a7a'};
+/* the colour each wallpaper has at the bottom of a phone screen: iOS fills any strip it won't draw with the page colour */
+const BGBASE={sky:'#bbe8ff',meadow:'#a3deff',ocean:'#088bb3',lime:'#45bd58',aurora:'#064c6d'};
 
 const S={items:{},types:{},notes:{},note:null,prefs:{...DEF},tab:'todo',sel:key(new Date()),week:weekOf(new Date())};
 let db=null,fs=null,auth=null,user=null,subs=[],synced=false,timer=0,undo=null,photo='',installEv=null;
@@ -434,7 +436,7 @@ function para(){cancelAnimationFrame(paraF);paraF=requestAnimationFrame(()=>{con
   const W=BGEL.offsetWidth,Hb=BGEL.offsetHeight;let sw=W,sh=Hb,x=0;
   if(S.prefs.bgAsset&&photoDim){const c=Math.max(W/photoDim[0],Hb/photoDim[1]);sw=photoDim[0]*c;sh=photoDim[1]*c;x=(W-sw)/2}
   const sz=`${sw.toFixed(1)}px ${sh.toFixed(1)}px`;BGEL.style.backgroundSize=sz;BGEL.style.backgroundPosition=`${x.toFixed(1)}px 0`;
-  const hs=document.documentElement.style;hs.backgroundSize=sz;hs.backgroundPosition=`${x.toFixed(1)}px ${(scrollY-y).toFixed(1)}px`})}
+  const hs=document.documentElement.style;hs.backgroundSize=sz;hs.backgroundPosition=`${x.toFixed(1)}px ${(scrollY-y+BGEL.offsetTop).toFixed(1)}px`})}
 addEventListener('scroll',para,{passive:true});addEventListener('resize',para);
 
 /* ---------- item helpers ---------- */
