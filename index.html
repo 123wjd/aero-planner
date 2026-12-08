@@ -31,9 +31,9 @@
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{height:100%;font-size:var(--fs,16px)}
+html{height:100%;background:#7cc8ff;font-size:var(--fs,16px)}
 body{margin:0;min-height:100%;color:var(--ink);font:1rem/1.45 var(--font),"Segoe UI","Frutiger",system-ui,sans-serif;background:#7cc8ff;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-#bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
+#bg{position:fixed;top:0;left:0;right:0;height:calc(100lvh + 160px);z-index:-1;background-size:cover;background-position:center}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--c1)}
@@ -91,7 +91,7 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 .day h3{margin:0 0 8px;font-size:1.15rem}
 .day h3 small{display:block;color:var(--soft);font-weight:400;font-size:.85rem}
 .allday{margin-bottom:8px}
-.tl{position:relative;height:clamp(360px,60svh,820px);overflow-y:auto;border-radius:14px;background:rgba(255,255,255,.38);border:1px solid var(--edge);overscroll-behavior:contain}
+.tl{position:relative;border-radius:14px;background:rgba(255,255,255,.38);border:1px solid var(--edge);overscroll-behavior:contain}
 .tlin{position:relative;height:calc(24 * var(--hr));cursor:copy}
 .hr{position:absolute;left:0;right:0;border-top:1px solid rgba(11,42,64,.12);pointer-events:none}
 .hr span{position:absolute;left:4px;top:3px;font-size:.72rem;line-height:1;color:var(--soft);white-space:nowrap}
@@ -121,7 +121,7 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 #f-remmin{width:auto;min-width:96px}#f-remmin:disabled{opacity:.5}
 .orb{cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 50%}
 @media(min-width:900px){.dayb .l{font-size:calc(1.05rem + 4px)}.pager,.strip{transition:grid-template-columns .45s cubic-bezier(.25,1,.4,1)}}
-@media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow-x:visible;overflow-y:auto;max-height:calc(100vh - 230px);border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .allday .chk[aria-pressed=true]::after{left:8px;top:3px;width:8px;height:14px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
+@media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible;border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .allday .chk[aria-pressed=true]::after{left:8px;top:3px;width:8px;height:14px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
 .fab>*{pointer-events:auto}
 .big{width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.9);color:#fff;background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 70%,var(--c2),var(--c1) 80%);box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),0 8px 22px rgba(0,50,110,.4);display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -171,6 +171,8 @@ input[type=color]{width:52px;height:44px;border:0;padding:0;background:none}
 input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 120px)}
 .toast[hidden]{display:none}
+@media(max-width:699px){.toast{bottom:auto;top:max(12px,env(safe-area-inset-top));max-width:calc(100% - 24px);animation:tdrop .32s cubic-bezier(.3,1.4,.5,1)}}
+@keyframes tdrop{from{transform:translate(-50%,-140%);opacity:0}to{transform:translateX(-50%);opacity:1}}
 .note{font-size:.85rem;color:var(--soft);margin:6px 0 0}
 @media(max-width:600px){h1{font-size:1.6rem}.tabs{width:100%}.tabs button{flex:1;padding:10px 6px}.calhead h2{flex-basis:100%;order:-1}}
 .gate{position:fixed;inset:0;z-index:80;background:rgba(0,50,100,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow:auto}
@@ -445,7 +447,7 @@ let pendingR=false,refocus=null;
 function render(){
   if(drag){pendingR=true;return}
   const v=$('#view'),p=$('#pager');
-  const keep=p?{wk:p.dataset.wk,x:p.scrollLeft,y:p.scrollTop,tl:[...p.querySelectorAll('.tl')].map(t=>t.scrollTop)}:null;
+  const keep=p?{wk:p.dataset.wk,x:p.scrollLeft}:null;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():viewCal();
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -460,9 +462,7 @@ function bindPager(keep){
   const idx=Math.max(0,Math.round((parse(S.sel)-S.week)/864e5));
   if(W){
     for(const sel of ['.day h3','.allday']){const els=[...p.querySelectorAll(sel)];els.forEach(e=>e.style.minHeight='');const m=Math.max(...els.map(e=>e.offsetHeight));els.forEach(e=>e.style.minHeight=m+'px')}
-    if(same)p.scrollTop=keep.y;else{const tl=p.querySelector('.tl'),first=Math.min(...Array.from({length:7},(_,i)=>startMin(key(addDays(S.week,i)))));p.scrollTop=tl.getBoundingClientRect().top-p.getBoundingClientRect().top+first*PPM}
   }else{
-    p.querySelectorAll('.tl').forEach((t,i)=>{t.scrollTop=same?keep.tl[i]:startMin(key(addDays(S.week,i)))*PPM});
     p.scrollLeft=same&&Math.round(keep.x/p.clientWidth)===idx?keep.x:idx*p.clientWidth;
   }
   p.addEventListener('scroll',()=>{clearTimeout(pst);pst=setTimeout(()=>{if(wide())return;const i=Math.round(p.scrollLeft/p.clientWidth),k=key(addDays(S.week,i));if(k!==S.sel){S.sel=k;paintSel()}},90)},{passive:true});
