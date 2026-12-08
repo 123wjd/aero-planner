@@ -110,6 +110,15 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 .rz{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize}
 .rz::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:rgba(11,42,64,.35)}
 .cnt{color:var(--soft);font-weight:400}
+.remrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tog{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;position:relative}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{position:relative;width:52px;height:30px;border-radius:999px;flex:none;background:linear-gradient(180deg,#c9d4e1,#eef3f8);border:1px solid var(--edge);box-shadow:inset 0 2px 4px rgba(0,30,60,.25);transition:background .25s}
+.tog i::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#dfe8f2);box-shadow:0 2px 4px rgba(0,30,60,.35);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tog input:checked+i{background:radial-gradient(ellipse 70% 45% at 50% 20%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c2) 65%,#fff),var(--c2))}
+.tog input:checked+i::after{transform:translateX(22px)}
+.tog input:focus-visible+i{outline:2px solid var(--c1);outline-offset:2px}
+#f-remmin{width:auto;min-width:96px}#f-remmin:disabled{opacity:.5}
 @media(min-width:900px){.dayb .l{font-size:calc(1.05rem + 4px)}.pager,.strip{transition:grid-template-columns .45s cubic-bezier(.25,1,.4,1)}}
 @media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow-x:visible;overflow-y:auto;max-height:calc(100vh - 230px);border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .allday .chk[aria-pressed=true]::after{left:8px;top:3px;width:8px;height:14px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
@@ -316,6 +325,7 @@ async function start(u){
   subs.push(db.collection('items').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.items=m;ok(s);cache();render()},fail));
   subs.push(db.collection('types').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.types=m;ok(s);cache();render()},fail));
   subs.push(db.doc('prefs/main').onSnapshot(s=>{if(s.exists){S.prefs={...DEF,...s.data()};applyPrefs();cache();render()}},fail));
+  seenActive=false;subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
   subs.push(db.doc('prefs/photo').onSnapshot(s=>{const d=s.exists?String(s.data().data||''):'';photo=PHOTO_RE.test(d)?d:'';try{photo?localStorage.setItem('aero-photo',photo):localStorage.removeItem('aero-photo')}catch{}applyPrefs()},()=>{}));
 }
 /* first sign-in: start the account with what was on this device, or the starter items */
@@ -370,6 +380,7 @@ function card(it,k,opt={}){
   const m=[];
   if(opt.date&&it.date){const today=key(new Date());const lab=it.date===today?'Today':it.date===key(addDays(new Date(),1))?'Tomorrow':fmtDay(it.date);m.push(`<span class="chip ${!done&&it.date<today?'late':''}">${it.date<today&&!done?'Overdue · ':''}${esc(lab)}</span>`)}
   if(isT(it.time))m.push(`<span class="chip">${esc(fmtRange(it))}</span>`);
+  if(it.remind&&(isT(it.time)||hasDT(it)))m.push(`<span class="chip">Reminder ${esc(remLab(+it.remindMin||30))} before</span>`);
   if(t)m.push(`<span class="chip"><i></i>${esc(t.name)}</span>`);
   if(opt.daily&&it.kind==='daily')m.push('<span class="chip">Daily</span>');
   if(hasDT(it)&&!isT(it.time)&&!opt.daily)m.push('<span class="chip">Times vary by day</span>');
@@ -715,6 +726,33 @@ function paint(b,dy){
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&BUB.size&&$('#scrim').hidden&&!(e.target.closest&&e.target.closest('.bub'))){const b=[...BUB.values()].pop();const g=ghostEl(b);g?returnBubble(b,g):unBubble(b)}});
 
+/* ---------- reminders: only the device used most recently sends them ---------- */
+const DEV=(()=>{try{let d=localStorage.getItem('aero-dev');if(!d){d=uid('d');localStorage.setItem('aero-dev',d)}return d}catch{return 'd0'}})();
+let ACTIVE=null,lastMark=0,seenActive=false;
+function markActive(){if(document.hidden)return;const now=Date.now();if(now-lastMark<60000&&ACTIVE&&ACTIVE.id===DEV)return;lastMark=now;ACTIVE={id:DEV,at:now};if(db)write('prefs/active',()=>db.doc('prefs/active').set(ACTIVE))}
+function onActive(s){ACTIVE=s.exists?s.data():null;if(!seenActive){seenActive=true;lastMark=0;markActive()}}
+const iAmActive=()=>!db||!ACTIVE||ACTIVE.id===DEV;
+const REM_OPTS=[5,10,15,30,45,60,90,120,180,1440];
+const remLab=m=>m>=1440?'1 day':m>=60?(m%60?`${(m/60).toFixed(1)} hr`:`${m/60} hr`):`${m} min`;
+const notePerm=()=>'Notification' in window?Notification.permission:'none';
+async function askNotify(){if(!('Notification' in window))return 'none';if(Notification.permission==='default'){try{return await Notification.requestPermission()}catch{return 'denied'}}return Notification.permission}
+function remNote(r){return r==='granted'?'The reminder goes to whichever device you used last.':r==='denied'?'Notifications are blocked here, so reminders only show inside the app while it is open. Allow notifications for Aero Planner in your browser or phone settings to fix that.':r==='default'?'You will be asked to allow notifications.':'This browser cannot show notifications here. On iPhone, open Aero Planner from your Home Screen. Until then reminders only show inside the app while it is open.'}
+async function notify(title,body,tag){snd('chime');toast(`Reminder: ${title}, ${body}`);if(notePerm()!=='granted')return;const o={body,tag,icon:'icons/icon-192.png',badge:'icons/favicon-32.png'};try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,o);return}}catch{}try{new Notification(title,o)}catch{}}
+let fired={};try{fired=JSON.parse(localStorage.getItem('aero-fired')||'{}')}catch{}
+function checkRem(){
+  if(!iAmActive())return;const now=Date.now();let ch=false;
+  for(const d of [new Date(),addDays(new Date(),1)]){const k=key(d);
+    for(const it of onDay(k)){if(!it.remind||!isT(it.time)||isDone(it,k))continue;
+      const at=parse(k).getTime()+toMin(it.time)*60000,m=+it.remindMin||30,f=`${it.id}|${k}|${it.time}|${m}`;
+      if(now>=at-m*60000&&now<at&&!fired[f]){fired[f]=now;ch=true;notify(it.title,`${fmtRange(it)} (in ${remLab(Math.max(1,Math.round((at-now)/60000)))})`,f)}}}
+  for(const f in fired)if(now-fired[f]>3*864e5){delete fired[f];ch=true}
+  if(ch)try{localStorage.setItem('aero-fired',JSON.stringify(fired))}catch{}
+}
+setInterval(checkRem,20000);
+['pointerdown','keydown'].forEach(t=>addEventListener(t,markActive,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){markActive();checkRem()}});
+setTimeout(()=>{markActive();checkRem()},2500);
+
 /* ---------- toast ---------- */
 let tt=0;
 function toast(msg,undoFn,label){$('#toastMsg').textContent=msg;undo=undoFn||null;$('#toastBtn').hidden=!undoFn;$('#toastBtn').textContent=label||'Undo';$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;undo=null},label?8000:5000)}
@@ -740,6 +778,7 @@ function openItem(id,preset={}){
   <div class="f" id="w-days"><span class="lab">Days</span><div class="seg" id="f-days">${LET.map((l,i)=>`<button type="button" data-d="${i}" aria-label="${WD[i]}" aria-pressed="${days.includes(i)}">${l}</button>`).join('')}</div></div>
   <div class="f" id="w-mode"><span class="lab">Time</span><div class="seg" id="f-mode"><button type="button" data-m="0" aria-pressed="${!perDay}">Same every day</button><button type="button" data-m="1" aria-pressed="${perDay}">Different each day</button></div></div>
   <div class="f" id="w-per"></div>
+  <div class="f" id="w-rem"><div class="remrow"><label class="tog"><input type="checkbox" id="f-rem" ${it.remind?'checked':''}><i></i><span>Remind me</span></label><select class="in" id="f-remmin" aria-label="How long before">${REM_OPTS.map(m=>`<option value="${m}" ${m===(+it.remindMin||30)?'selected':''}>${remLab(m)}</option>`).join('')}</select><span>before it starts</span></div><p class="note" id="f-remnote">${it.remind?remNote(notePerm()):'Needs a start time. Turn it on to get a heads-up before this starts.'}</p></div>
   <div class="f"><label for="f-notes">Notes</label><textarea class="in" id="f-notes" maxlength="2000">${esc(it.notes||'')}</textarea></div>
   <p class="note" id="f-err" hidden></p>
   <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="f-cancel">Cancel</button>${id?'<button class="btn del" type="button" id="f-del">Delete</button>':''}</div></form>`,()=>{
@@ -747,7 +786,7 @@ function openItem(id,preset={}){
     const readPer=()=>sheet.querySelectorAll('#w-per .pd').forEach(r=>{const i=+r.dataset.d;pt[i]=[r.querySelector('.s').value,r.querySelector('.e').value]});
     const drawPer=()=>{readPer();$('#w-per').innerHTML=`<span class="lab">Times</span>`+[...days].sort().map(i=>`<div class="pd" data-d="${i}"><span>${WD[i].slice(0,3)}</span><input class="in s" type="time" value="${esc(pt[i][0])}" aria-label="${WD[i]} starts"><span class="to">to</span><input class="in e" type="time" value="${esc(pt[i][1])}" aria-label="${WD[i]} ends"></div>`).join('')+'<p class="note">Leave a day blank to keep it off the timeline that day.</p>';
       sheet.querySelectorAll('#w-per .s').forEach(x=>x.onchange=()=>{const e=x.parentNode.querySelector('.e'),s=toMin(x.value);if(s!==null&&(toMin(e.value)??-1)<=s)e.value=toHM(Math.min(1439,s+60))})};
-    const vis=()=>{const dl=kind==='daily';$('#w-date').hidden=kind!=='due';$('#w-time').hidden=$('#w-end').hidden=!(kind==='due'||(dl&&!perDay));$('#w-days').hidden=!dl;$('#w-mode').hidden=!dl;$('#w-per').hidden=!(dl&&perDay);if(dl&&perDay)drawPer();sheet.querySelectorAll('#f-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));sheet.querySelectorAll('#f-mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===perDay))};vis();
+    const vis=()=>{const dl=kind==='daily';$('#w-date').hidden=kind!=='due';$('#w-time').hidden=$('#w-end').hidden=!(kind==='due'||(dl&&!perDay));$('#w-days').hidden=!dl;$('#w-mode').hidden=!dl;$('#w-per').hidden=!(dl&&perDay);$('#w-rem').hidden=!(kind==='due'||dl);if(dl&&perDay)drawPer();sheet.querySelectorAll('#f-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));sheet.querySelectorAll('#f-mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===perDay))};vis();
     $('#f-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.m==='1';if(p===perDay)return;
       if(p){const t=$('#f-time').value,en=$('#f-end').value;if(isT(t))for(let i=0;i<7;i++)if(!isT(pt[i][0]))pt[i]=[t,en]}
       else{readPer();const f=[...days].sort().map(i=>pt[i]).find(x=>isT(x[0]));if(f&&!isT($('#f-time').value)){$('#f-time').value=f[0];$('#f-end').value=f[1]}}
@@ -755,6 +794,8 @@ function openItem(id,preset={}){
     $('#f-kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;if(kind==='due'&&!$('#f-date').value)$('#f-date').value=S.tab==='cal'?S.sel:key(new Date());vis()};
     $('#f-type').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-newtype'){openType(null,()=>openItem(id,{...preset,title:$('#f-title').value}));return}type=b.dataset.type;sheet.querySelectorAll('#f-type [data-type]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.type===type))};
     $('#f-days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;days=days.includes(d)?days.filter(x=>x!==d):[...days,d].sort();b.setAttribute('aria-pressed',days.includes(d));if(kind==='daily'&&perDay)drawPer()};
+    const remSync=()=>{$('#f-remmin').disabled=!$('#f-rem').checked};remSync();
+    $('#f-rem').onchange=async()=>{remSync();snd('tick');if($('#f-rem').checked)$('#f-remnote').textContent=remNote(await askNotify())};
     $('#f-cancel').onclick=closeSheet;
     if(id)$('#f-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.items[id];remove('items',id);closeSheet();snd('del');toast('Deleted.',()=>save('items',id,old))};
     $('#fItem').onsubmit=e=>{e.preventDefault();const title=$('#f-title').value.trim(),err=$('#f-err');
@@ -767,7 +808,7 @@ function openItem(id,preset={}){
       }else{
       const ts=toMin(n.time),te=toMin($('#f-end').value);
       if(ts!==null){if(te!==null&&te<=ts){err.hidden=false;err.textContent='The end time has to be after the start time.';return}n.dur=te!==null?te-ts:durOf(it)}}
-      delete n.id;if(n.done===undefined)n.done=false;if(kind==='daily'&&!n.doneOn)n.doneOn=[];
+      n.remind=$('#f-rem').checked&&(kind==='due'||kind==='daily');n.remindMin=+$('#f-remmin').value||30;delete n.id;if(n.done===undefined)n.done=false;if(kind==='daily'&&!n.doneOn)n.doneOn=[];
       save('items',id||uid('i'),n);closeSheet();snd('chime');toast(id?'Saved.':'Added.')};
   });
 }
@@ -826,6 +867,7 @@ function openSettings(){
   <div class="f"><label for="s-size">Text size: <span id="s-sv">${p.size}</span>px</label><input type="range" id="s-size" min="13" max="22" step="1" value="${p.size}"></div>
   <div class="f"><span class="lab">Font</span><div class="seg" id="s-font">${Object.entries(FONTS).map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${p.font===f}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div>
   <div class="f"><span class="lab">Sounds</span><div class="seg" id="s-snd"><button type="button" data-s="1" aria-pressed="${p.sound!==false}">On</button><button type="button" data-s="0" aria-pressed="${p.sound===false}">Off</button></div></div>
+  <div class="f"><span class="lab">Reminders</span><button type="button" class="pill" id="s-rem">Send a test reminder</button><p class="note" id="s-remnote">${remNote(notePerm())}</p></div>
   <div class="f" id="s-inst" hidden><span class="lab">Install</span><div id="s-instb"></div></div>
   ${user?`<div class="f"><span class="lab">Account</span><div class="acct"><b>${esc(user.email)}</b><button class="btn" type="button" id="s-out">Sign out</button></div><p class="note">Sign in with the same email on your phone and PC to share one planner.</p></div>`:hasCfg?'':'<div class="f"><span class="lab">Sync</span><p class="note" style="margin:0">Sync isn’t set up yet, so this planner is saved on this device only.</p></div>'}
   <div class="acts"><button class="btn pri" type="button" id="s-done">Done</button><button class="btn" type="button" id="s-reset">Reset look</button></div>`,()=>{
@@ -836,6 +878,7 @@ function openSettings(){
     $('#s-bg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-photo'){$('#photo').click();return}setPrefs({bg:b.dataset.b,bgAsset:''},1);press('#s-bg [data-b]','b',b.dataset.b);$('#s-photo').setAttribute('aria-pressed','false')};
     $('#s-size').oninput=e=>{$('#s-sv').textContent=e.target.value;setPrefs({size:+e.target.value})};
     $('#s-font').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;setPrefs({font:b.dataset.f},1);press('#s-font button','f',b.dataset.f)};
+    $('#s-rem').onclick=async()=>{const r=await askNotify();$('#s-remnote').textContent=remNote(r);notify('Aero Planner','This is what a reminder looks like.','test')};
     $('#s-snd').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;setPrefs({sound:b.dataset.s==='1'},1);press('#s-snd button','s',b.dataset.s);snd('chime')};
     $('#s-done').onclick=closeSheet;
     $('#s-reset').onclick=()=>{setPrefs({...DEF},1);openSettings()};

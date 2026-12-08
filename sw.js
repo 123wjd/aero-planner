@@ -1,5 +1,5 @@
 /* Aero Planner service worker: the app opens offline. Firestore keeps its own offline copy of the data. */
-const V = 'aero-v2';
+const V = 'aero-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'seed.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/logo-128.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -15,4 +15,13 @@ self.addEventListener('fetch', e => {
     /* fonts and Firebase scripts are versioned: cache first */
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })));
   }
+});
+
+/* Tapping a reminder opens (or focuses) the app. */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) return c.focus();
+    return clients.openWindow('./');
+  }));
 });
