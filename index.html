@@ -634,6 +634,7 @@ function noteOut(body){
   for(let i=st.length-1;i>=0;i--){const d=st[i];let n=d.nextSibling,txt='';while(n&&!isMark(n)){txt+=n.textContent;n=n.nextSibling}
     if(txt.trim())continue;let x=d.nextSibling;while(x&&x!==n){const y=x.nextSibling;x.remove();x=y}
     const pv=d.previousElementSibling;if(pv&&pv.classList.contains('nsep'))pv.remove();d.remove()}
+  {const w=document.createTreeWalker(c,4);let x;while(x=w.nextNode())if(x.data.includes('​'))x.data=x.data.replace(/​/g,'')}
   const last=[...c.querySelectorAll('.nd')].pop();
   const pc=c.cloneNode(true);pc.querySelectorAll('.nd').forEach(e=>e.remove());pc.querySelectorAll('p,div,br,hr').forEach(e=>e.after(' '));
   return{html:t.innerHTML,last:last?last.getAttribute('data-d'):'',prev:pc.textContent.replace(/\s+/g,' ').trim().slice(0,200)};
@@ -663,6 +664,23 @@ function noteEditor(n){
 <div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small></div>
 <div class="nbody" id="nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="true">${cleanHTML(n.html)}</div></div></div>`;
 }
+/* "No highlight": on a selection, paint a marker colour (iPhone ignores "transparent") and then strip it;
+   with just a cursor, step out of the highlighted run so new typing is plain */
+const isHL=n=>n.nodeType===1&&n.style&&n.style.backgroundColor&&!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(n.style.backgroundColor);
+function unHighlight(body,ex){
+  const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);
+  if(!r.collapsed){
+    if(!ex('hiliteColor','#fffffe'))ex('backColor','#fffffe');
+    body.querySelectorAll('[style]').forEach(e=>{if(/^rgb\(255, 255, 254\)$/.test(e.style.backgroundColor)){e.style.removeProperty('background-color');if(e.tagName==='SPAN'&&!e.getAttribute('style'))e.replaceWith(...e.childNodes)}});
+    return}
+  let hl=null;for(let n=r.startContainer;n&&n!==body;n=n.parentNode)if(isHL(n))hl=n;
+  if(!hl)return;
+  const rest=document.createRange();rest.setStart(r.startContainer,r.startOffset);rest.setEndAfter(hl);const frag=rest.extractContents();
+  const plain=hl.cloneNode(false);plain.style.removeProperty('background-color');const z=document.createTextNode('​');plain.appendChild(z);
+  hl.after(plain);if(frag.textContent.replace(/​/g,''))plain.after(frag);
+  if(!hl.textContent)hl.remove();
+  const c=document.createRange();c.setStart(z,1);c.collapse(true);sel.removeAllRanges();sel.addRange(c);nRange=c.cloneRange();
+}
 function caretEnd(el){el.focus({preventScroll:true});const r=document.createRange();const last=el.lastElementChild;if(last&&!last.classList.contains('nd')){r.selectNodeContents(last);r.collapse(false)}else{r.selectNodeContents(el);r.collapse(false)}const s=getSelection();s.removeAllRanges();s.addRange(r);nRange=r.cloneRange()}
 function bindEditor(){
   const body=$('#nbody'),tin=$('#ntin'),id=S.note,n=S.notes[id];if(!body||!n)return;
@@ -688,6 +706,7 @@ function bindEditor(){
     if(b.dataset.cmd)ex(b.dataset.cmd,null);
     else if(b.dataset.size)ex('fontSize',b.dataset.size);
     else if(b.dataset.fc)ex('foreColor',b.dataset.fc);
+    else if(b.dataset.hc==='transparent')unHighlight(body,ex);
     else if(b.dataset.hc){if(!ex('hiliteColor',b.dataset.hc))ex('backColor',b.dataset.hc)}
     snd('fmt');if(!RM.matches)b.animate([{transform:'scale(1)'},{transform:'scale(.82)',offset:.3},{transform:'scale(1.1)',offset:.65},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
     paintTools();dirtyNote()});
@@ -777,10 +796,21 @@ addEventListener('resize',()=>{if(S.tab!=='cal')return;if(wide()!==wasWide)rende
 /* ---------- sounds: tiny synthesized effects, no audio files ---------- */
 let AC=null,MG=null,NB=null;
 const sndOn=()=>S.prefs.sound!==false;
+/* iPhone pauses web audio when the app goes to the background, and sometimes never lets that same
+   audio engine start again. So: wake it on every tap, and if it won't wake, throw it away and build a new one. */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
+function freshAC(){try{AC&&AC.close()}catch{}AC=null;NB=null}
 function ac(){
+  if(AC&&(AC.state==='closed'||AC.dead))freshAC();
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();MG=AC.createGain();MG.gain.value=.9;MG.connect(AC.destination)}catch{AC=null;return null}}
   if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
-addEventListener('pointerdown',()=>{if(sndOn())ac()},{capture:true,passive:true});
+function unlockAudio(){
+  if(!sndOn())return;const a=ac();if(!a||a.state==='running')return;
+  try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch{}
+  setTimeout(()=>{if(AC===a&&a.state!=='running')a.dead=true},350);
+}
+['pointerdown','touchend','click','keydown'].forEach(t=>addEventListener(t,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC&&AC.state==='running')AC.suspend().catch(()=>{})});
 function tone(f0,f1,dur,vol,type,delay){const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
   o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -811,7 +841,8 @@ const SFX={
   fmt:()=>{noise(.016,.16,3200,3);tone(880,1100,.05,.05)},
   soft:()=>{tone(620,760,.06,.06)}
 };
-function snd(n,v){if(!sndOn()||!SFX[n])return;try{SFX[n](v)}catch{}}
+function snd(n,v){if(!sndOn()||!SFX[n])return;const a=ac();if(!a)return;const go=()=>{try{SFX[n](v)}catch{}};
+  if(a.state==='running')go();else{const t=performance.now();a.resume().then(()=>{if(a.state==='running'&&performance.now()-t<300)go()}).catch(()=>{})}}
 /* tapping the globe logo: a bubbly hop */
 document.addEventListener('click',e=>{const o=e.target.closest('.orb');if(!o)return;snd('globe');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;o.getAnimations().forEach(a=>a.cancel());o.animate([{transform:'scale(1)'},{transform:'scale(.8)',offset:.14},{transform:'scale(1.16)',offset:.34},{transform:'scale(.93)',offset:.52},{transform:'scale(1.05)',offset:.7},{transform:'scale(.985)',offset:.86},{transform:'scale(1)'}],{duration:760,easing:'ease-in-out'})});
 
