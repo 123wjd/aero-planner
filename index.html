@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 @keyframes tdrop{from{transform:translate(-50%,-140%);opacity:0}to{transform:translateX(-50%);opacity:1}}
 .note{font-size:.85rem;color:var(--soft);margin:6px 0 0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){h1{font-size:1.6rem}.tabs{width:100%}.tabs button{flex:1;padding:10px 6px}.calhead h2{flex-basis:100%;order:-1}}
+@media(max-width:600px){h1{font-size:1.6rem}.tabs{width:100%;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 0 5.6em;padding:10px 8px;text-align:center;scroll-snap-align:center;white-space:nowrap}.calhead h2{flex-basis:100%;order:-1}}
 .gate{position:fixed;inset:0;z-index:80;background:rgba(0,50,100,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow:auto}
 .gbox{width:min(420px,100%);padding:26px 22px;text-align:left}
 .gbox h2{margin:12px 0 4px;font-size:1.8rem;line-height:1.05}
@@ -418,16 +418,23 @@ function applyPrefs(){
   r.setProperty('--fs',Math.min(22,Math.max(13,+p.size||16))+'px');
   r.setProperty('--font',`"${FONTS[p.font]?p.font:DEF.font}"`);
   const a=p.bgAsset&&PHOTO_RE.test(photo);
-  $('#bg').style.backgroundImage=a?`url("${photo}")`:`${bubbles},${(BGS[p.bg]||BGS.sky)[1]}`;
+  const img=a?`url("${photo}")`:`${bubbles},${(BGS[p.bg]||BGS.sky)[1]}`;$('#bg').style.backgroundImage=img;
+  /* the same wallpaper on the page itself: iOS 26 home-screen apps don't draw fixed layers in the strip at the bottom of the screen */
+  const hs=document.documentElement.style;hs.backgroundImage=img;hs.backgroundRepeat='no-repeat';photoDim=null;if(a){const im=new Image();im.onload=()=>{photoDim=[im.naturalWidth,im.naturalHeight];para()};im.src=photo}
   document.documentElement.style.backgroundColor=a?'#5a7a90':(BGBASE[p.bg]||BGBASE.sky);para();
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=hex(p.c1)||DEF.c1;
 }
 
 /* parallax: the wallpaper drifts up slower than the page. It is half a screen taller than the screen,
    so it always covers the phone, however short the page is. */
-const BGEL=$('#bg');let paraF=0;
+const BGEL=$('#bg');let paraF=0,photoDim=null;
 function para(){cancelAnimationFrame(paraF);paraF=requestAnimationFrame(()=>{const H=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-H),room=Math.max(0,BGEL.offsetHeight-H-40);
-  const k=Math.min(.3,room/max),y=Math.max(0,Math.min(max,scrollY))*k;BGEL.style.transform=`translate3d(0,${-y.toFixed(1)}px,0)`})}
+  const k=Math.min(.3,room/max),y=Math.max(0,Math.min(max,scrollY))*k;BGEL.style.transform=`translate3d(0,${-y.toFixed(1)}px,0)`;
+  /* size the wallpaper by hand so the fixed layer and the page layer match exactly */
+  const W=BGEL.offsetWidth,Hb=BGEL.offsetHeight;let sw=W,sh=Hb,x=0;
+  if(S.prefs.bgAsset&&photoDim){const c=Math.max(W/photoDim[0],Hb/photoDim[1]);sw=photoDim[0]*c;sh=photoDim[1]*c;x=(W-sw)/2}
+  const sz=`${sw.toFixed(1)}px ${sh.toFixed(1)}px`;BGEL.style.backgroundSize=sz;BGEL.style.backgroundPosition=`${x.toFixed(1)}px 0`;
+  const hs=document.documentElement.style;hs.backgroundSize=sz;hs.backgroundPosition=`${x.toFixed(1)}px ${(scrollY-y).toFixed(1)}px`})}
 addEventListener('scroll',para,{passive:true});addEventListener('resize',para);
 
 /* ---------- item helpers ---------- */
@@ -513,6 +520,7 @@ function render(){
   const v=$('#view'),p=$('#pager');
   const keep=p?{wk:p.dataset.wk,x:p.scrollLeft}:null;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  {const tb=document.querySelector('.tabs'),sb=tb&&tb.querySelector('[aria-selected=true]');if(sb&&tb.scrollWidth>tb.clientWidth){const l=tb.scrollLeft+sb.getBoundingClientRect().left-tb.getBoundingClientRect().left-(tb.clientWidth-sb.offsetWidth)/2;if(Math.abs(tb.scrollLeft-l)>2)tb.scrollTo({left:l,behavior:'smooth'})}}
   const ed=$('#ned'),keepEd=S.tab==='notes'&&S.note&&S.notes[S.note]&&ed&&ed.dataset.id===S.note;
   if(!keepEd){v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():S.tab==='cal'?viewCal():viewNotes();if(S.tab==='notes'&&S.note)bindEditor()}
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
