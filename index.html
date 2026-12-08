@@ -326,6 +326,7 @@ async function start(u){
   subs.push(db.collection('types').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.types=m;ok(s);cache();render()},fail));
   subs.push(db.doc('prefs/main').onSnapshot(s=>{if(s.exists){S.prefs={...DEF,...s.data()};applyPrefs();cache();render()}},fail));
   seenActive=false;subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
+  subs.push(db.doc('prefs/fired').onSnapshot(onFired,()=>{}));
   subs.push(db.doc('prefs/photo').onSnapshot(s=>{const d=s.exists?String(s.data().data||''):'';photo=PHOTO_RE.test(d)?d:'';try{photo?localStorage.setItem('aero-photo',photo):localStorage.removeItem('aero-photo')}catch{}applyPrefs()},()=>{}));
 }
 /* first sign-in: start the account with what was on this device, or the starter items */
@@ -731,7 +732,10 @@ const DEV=(()=>{try{let d=localStorage.getItem('aero-dev');if(!d){d=uid('d');loc
 let ACTIVE=null,lastMark=0,seenActive=false;
 function markActive(){if(document.hidden)return;const now=Date.now();if(now-lastMark<60000&&ACTIVE&&ACTIVE.id===DEV)return;lastMark=now;ACTIVE={id:DEV,at:now};if(db)write('prefs/active',()=>db.doc('prefs/active').set(ACTIVE))}
 function onActive(s){ACTIVE=s.exists?s.data():null;if(!seenActive){seenActive=true;lastMark=0;markActive()}}
-const iAmActive=()=>!db||!ACTIVE||ACTIVE.id===DEV;
+/* if the active device has gone quiet (locked phone, closed app) for 10 min, any open device sends instead */
+const QUIET=10*60000;const iAmActive=()=>!db||!ACTIVE||ACTIVE.id===DEV||Date.now()-(+ACTIVE.at||0)>QUIET;
+setInterval(()=>{if(!document.hidden&&db&&ACTIVE&&ACTIVE.id===DEV){lastMark=Date.now();ACTIVE={id:DEV,at:lastMark};write('prefs/active',()=>db.doc('prefs/active').set(ACTIVE))}},60000);
+function onFired(s){if(!s.exists)return;const m=s.data()||{};let ch=false;for(const f in m)if(!fired[f]){fired[f]=+m[f]||Date.now();ch=true}if(ch)try{localStorage.setItem('aero-fired',JSON.stringify(fired))}catch{}}
 const REM_OPTS=[5,10,15,30,45,60,90,120,180,1440];
 const remLab=m=>m>=1440?'1 day':m>=60?(m%60?`${(m/60).toFixed(1)} hr`:`${m/60} hr`):`${m} min`;
 const notePerm=()=>'Notification' in window?Notification.permission:'none';
@@ -746,7 +750,7 @@ function checkRem(){
       const at=parse(k).getTime()+toMin(it.time)*60000,m=+it.remindMin||30,f=`${it.id}|${k}|${it.time}|${m}`;
       if(now>=at-m*60000&&now<at&&!fired[f]){fired[f]=now;ch=true;notify(it.title,`${fmtRange(it)} (in ${remLab(Math.max(1,Math.round((at-now)/60000)))})`,f)}}}
   for(const f in fired)if(now-fired[f]>3*864e5){delete fired[f];ch=true}
-  if(ch)try{localStorage.setItem('aero-fired',JSON.stringify(fired))}catch{}
+  if(ch){try{localStorage.setItem('aero-fired',JSON.stringify(fired))}catch{}if(db){const snap={...fired};write('prefs/fired',()=>db.doc('prefs/fired').set(snap))}}
 }
 setInterval(checkRem,20000);
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,markActive,{passive:true}));
