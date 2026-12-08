@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aero Planner</title>
-<meta name="claude:search" content="A personal planner with a to-do list, long-term goals and a week calendar that syncs between phone and computer. Items are sorted into daily, due-date, do-whenever and life-goal lists and colour-coded by activity type. The week calendar is an hour timeline where events are dragged to move and resized to change their length, and a week can be copied forward. Glossy Frutiger Aero look with sky and bubble backgrounds, glass panels and a floating bubble menu. Similar to a to-do app or week planner.">
+<meta name="claude:search" content="A personal planner with a to-do list, long-term goals and a week calendar that syncs between phone and computer. Items are sorted into daily, due-date, do-whenever and life-goal lists and color-coded by activity type. The week calendar is an hour timeline where events are dragged to move and resized to change their length, and a week can be copied forward. Glossy Frutiger Aero look with sky and bubble backgrounds, glass panels and a floating bubble menu. Similar to a to-do app or week planner.">
 <meta name="theme-color" content="#2a9dff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 /* VOICE everyday, cheerful, personal
    IDEA a mid-2000s glossy desktop: sky wallpaper, frosted glass panels, aqua buttons, floating bubbles
    PICTURE the live list or week itself, on a bright sky-and-bubbles wallpaper
-   COLOUR sky blue + grass green by default (user-pickable), white glass, type colours on each item
+   COLOUR sky blue + grass green by default (user-pickable), white glass, type colors on each item
    TYPE Source Sans 3 (Frutiger-like humanist sans), Hind or Nunito as options
    LAYOUT title + tabs on top; phone: one column, week bubbles then a swipeable day; desktop: 7 day columns */
 :root{color-scheme:light;--c1:#0a84d6;--c2:#29b34a;--ink:light-dark(#0b2a40,#eaf6ff);--soft:light-dark(#3d6077,#a9c8dc);--glass:light-dark(rgba(255,255,255,.72),rgba(8,30,50,.66));--glass2:light-dark(rgba(255,255,255,.5),rgba(8,30,50,.45));--edge:light-dark(rgba(255,255,255,.95),rgba(160,220,255,.28));--shadow:0 10px 30px rgba(0,50,100,.22);--hr:48px;--font:"Source Sans 3"}
@@ -163,12 +163,15 @@ textarea.in{min-height:80px;resize:vertical}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw button.mine{position:relative}.sw button.mine::after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffd34d);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw button.fresh{animation:npop .5s cubic-bezier(.3,1.6,.5,1)}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
 .bgs button{aspect-ratio:3/4;border-radius:14px;border:2px solid rgba(255,255,255,.9);background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;padding:4px;font-size:.8rem;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bgs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .tlist{display:grid;gap:8px;margin-bottom:14px}
 .tlist .tchip{justify-content:flex-start;width:100%}
 input[type=color]{width:52px;height:44px;border:0;padding:0;background:none}
+#s-c1,#s-c2{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.9)}#s-c1::-webkit-color-swatch-wrapper,#s-c2::-webkit-color-swatch-wrapper{padding:0}#s-c1::-webkit-color-swatch,#s-c2::-webkit-color-swatch{border:0;border-radius:50%}#s-c1::-moz-color-swatch,#s-c2::-moz-color-swatch{border:0;border-radius:50%}
 input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 120px)}
 .toast[hidden]{display:none}
@@ -320,7 +323,7 @@ const fmtRange=it=>{const s=toMin(it.time);if(s===null)return'';return `${fmtTim
 const fmtHour=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
 const fmtDay=k=>parse(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const KINDS={due:'Due date',daily:'Daily',whenever:'Do whenever',life:'Life goal'};
-const THEMES={aqua:['#0a84d6','#29b34a','Aqua'],lagoon:['#0098b8','#7ac943','Lagoon'],sky:['#2f6fe8','#35c3ff','Sky'],lime:['#3fa21c','#00a0e0','Lime'],sunset:['#ff6a1a','#ff3d77','Sunset'],orchid:['#8a4dff','#2fb6ff','Orchid'],graphite:['#3c5a78','#7fa3c0','Graphite']};
+const THEMES={aqua:['#0a84d6','#29b34a','Aqua'],lagoon:['#0098b8','#7ac943','Lagoon'],sky:['#2f6fe8','#35c3ff','Sky'],lime:['#3fa21c','#00a0e0','Lime'],sunset:['#ff6a1a','#ff3d77','Sunset'],orchid:['#8a4dff','#2fb6ff','Orchid'],graphite:['#3c5a78','#7fa3c0','Graphite'],coral:['#ff5a5f','#ffb400','Coral'],mint:['#0fa89a','#8fd61f','Mint'],berry:['#b0279e','#ff6fae','Berry'],midnight:['#1f3f9e','#38bdf8','Midnight'],honey:['#d97b00','#f2c200','Honey']};
 const TCOL=['#ff8a1f','#1e8bff','#2bb24c','#00b3b3','#ff4f9a','#8b5cf6','#f5c400','#ef3e36'];
 const FONTS={'Source Sans 3':'Source Sans','Hind':'Hind','Nunito':'Nunito'};
 const DEF={theme:'aqua',c1:'#0a84d6',c2:'#29b34a',size:16,font:'Source Sans 3',bg:'sky',bgAsset:'',sound:true};
@@ -333,10 +336,15 @@ const BGS={
   meadow:['Meadow',`radial-gradient(140% 55% at 25% 100%,#2f9e22 0 44%,transparent 45%),radial-gradient(120% 50% at 95% 100%,#64c935 0 44%,transparent 45%),linear-gradient(180deg,#1584ff,#9bdcff 58%,#eafcff)`],
   ocean:['Ocean',`radial-gradient(70% 45% at 50% 0%,rgba(255,255,255,.6),transparent 70%),linear-gradient(180deg,#68e6f2,#0aa2c8 45%,#035b88)`],
   lime:['Lime',`linear-gradient(160deg,#e2ff9a,#5fd43a 40%,#0e9f6e 78%,#06778a)`],
-  aurora:['Aurora',`radial-gradient(60% 40% at 20% 30%,rgba(80,255,180,.55),transparent),radial-gradient(55% 40% at 85% 20%,rgba(90,160,255,.6),transparent),linear-gradient(180deg,#031c3a,#06466b 60%,#0a8a7a)`]
+  aurora:['Aurora',`radial-gradient(60% 40% at 20% 30%,rgba(80,255,180,.55),transparent),radial-gradient(55% 40% at 85% 20%,rgba(90,160,255,.6),transparent),linear-gradient(180deg,#031c3a,#06466b 60%,#0a8a7a)`],
+  sunset:['Sunset',`radial-gradient(38% 20% at 50% 45%,rgba(255,244,190,.95),rgba(255,214,140,.4) 45%,transparent 70%),linear-gradient(180deg,#2b2d8f 0%,#8a3fa0 30%,#ff6a88 58%,#ffb36b 78%,#ffe39a 100%)`],
+  starlight:['Starlight',`radial-gradient(circle at 12% 8%,rgba(255,255,255,0.9) 0 1px,transparent 2px),radial-gradient(circle at 28% 18%,rgba(255,255,255,0.7) 0 1px,transparent 2px),radial-gradient(circle at 44% 6%,rgba(255,255,255,0.8) 0 1px,transparent 2px),radial-gradient(circle at 63% 14%,rgba(255,255,255,0.9) 0 1px,transparent 2px),radial-gradient(circle at 81% 9%,rgba(255,255,255,0.7) 0 1px,transparent 2px),radial-gradient(circle at 92% 24%,rgba(255,255,255,0.8) 0 1px,transparent 2px),radial-gradient(circle at 7% 31%,rgba(255,255,255,0.6) 0 1px,transparent 2px),radial-gradient(circle at 36% 36%,rgba(255,255,255,0.8) 0 1px,transparent 2px),radial-gradient(circle at 57% 28%,rgba(255,255,255,0.6) 0 1px,transparent 2px),radial-gradient(circle at 74% 40%,rgba(255,255,255,0.9) 0 1px,transparent 2px),radial-gradient(circle at 18% 52%,rgba(255,255,255,0.7) 0 1px,transparent 2px),radial-gradient(circle at 49% 47%,rgba(255,255,255,0.6) 0 1px,transparent 2px),radial-gradient(circle at 88% 55%,rgba(255,255,255,0.8) 0 1px,transparent 2px),radial-gradient(circle at 30% 66%,rgba(255,255,255,0.6) 0 1px,transparent 2px),radial-gradient(circle at 66% 70%,rgba(255,255,255,0.7) 0 1px,transparent 2px),radial-gradient(70% 35% at 80% 10%,rgba(140,120,255,.35),transparent 70%),linear-gradient(180deg,#0b1026,#1b2a6b 55%,#3b5bab)`],
+  blossom:['Blossom',`radial-gradient(45% 25% at 15% 20%,rgba(255,150,200,.45),transparent 70%),radial-gradient(40% 22% at 90% 45%,rgba(220,160,255,.4),transparent 70%),linear-gradient(180deg,#ffd6e8,#ffc2dc 40%,#fbe3ff 75%,#e6d4ff)`],
+  glacier:['Glacier',`radial-gradient(60% 25% at 50% 0%,rgba(255,255,255,.85),transparent 70%),linear-gradient(180deg,#e9f8ff,#b5e6ff 45%,#7cc6f0 80%,#4a9fd6)`],
+  citrus:['Citrus',`radial-gradient(50% 25% at 85% 12%,rgba(255,255,220,.8),transparent 70%),linear-gradient(160deg,#fff7a8,#ffd23f 35%,#ff9f1c 70%,#f25f5c)`]
 };
-/* the colour each wallpaper has at the bottom of a phone screen: iOS fills any strip it won't draw with the page colour */
-const BGBASE={sky:'#bbe8ff',meadow:'#a3deff',ocean:'#088bb3',lime:'#45bd58',aurora:'#064c6d'};
+/* the color each wallpaper has at the bottom of a phone screen: iOS fills any strip it won't draw with the page color */
+const BGBASE={sky:'#bbe8ff',meadow:'#a3deff',ocean:'#088bb3',lime:'#45bd58',aurora:'#064c6d',sunset:'#ff7c81',starlight:'#213376',blossom:'#fdd8f3',glacier:'#98d6f7',citrus:'#ffac25'};
 
 const S={items:{},types:{},notes:{},note:null,prefs:{...DEF},tab:'todo',sel:key(new Date()),week:weekOf(new Date())};
 let db=null,fs=null,auth=null,user=null,subs=[],synced=false,timer=0,undo=null,photo='',installEv=null;
@@ -664,7 +672,7 @@ function noteEditor(n){
 <div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small></div>
 <div class="nbody" id="nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="true">${cleanHTML(n.html)}</div></div></div>`;
 }
-/* "No highlight": on a selection, paint a marker colour (iPhone ignores "transparent") and then strip it;
+/* "No highlight": on a selection, paint a marker color (iPhone ignores "transparent") and then strip it;
    with just a cursor, step out of the highlighted run so new typing is plain */
 const isHL=n=>n.nodeType===1&&n.style&&n.style.backgroundColor&&!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(n.style.backgroundColor);
 function unHighlight(body,ex){
@@ -1061,14 +1069,14 @@ function openType(editId,back){
   openSheet(`<form id="fType"><h2>${editId?'Edit type':'Activity types'}</h2>
   ${editId?'':`<div class="tlist">${Object.keys(S.types).length?typeChips('').replace(/^<button[^>]*data-type=""[^]*?<\/button>/,''):'<p class="empty">No types yet.</p>'}</div><p class="note" style="margin:-6px 0 12px">Tap a type to edit it, or make a new one below.</p>`}
   <div class="f"><label for="t-name">${editId?'Name':'New type name'}</label><input class="in" id="t-name" maxlength="40" value="${esc(t.name)}" placeholder="e.g. Work, Project Ares, Gym"></div>
-  <div class="f"><span class="lab">Colour</span><div class="sw" id="t-col">${TCOL.map(c=>`<button type="button" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===color}" style="background:${c}"></button>`).join('')}<input type="color" id="t-custom" value="${color}" aria-label="Custom colour"></div></div>
+  <div class="f"><span class="lab">Color</span><div class="sw" id="t-col">${TCOL.map(c=>`<button type="button" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c===color}" style="background:${c}"></button>`).join('')}<input type="color" id="t-custom" value="${color}" aria-label="Custom color"></div></div>
   <div class="acts"><button class="btn pri" type="submit">${editId?'Save':'Add type'}</button><button class="btn" type="button" id="t-cancel">${back?'Back':'Close'}</button>${editId?'<button class="btn del" type="button" id="t-del">Delete</button>':''}</div></form>`,()=>{
     const paint=()=>sheet.querySelectorAll('#t-col [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===color));
     $('#t-col').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;color=b.dataset.c;$('#t-custom').value=color;paint()};
     $('#t-custom').oninput=e=>{color=e.target.value;paint()};
     sheet.querySelectorAll('.tlist [data-type]').forEach(b=>b.onclick=()=>openType(b.dataset.type));
     $('#t-cancel').onclick=()=>back?back():editId?openType():closeSheet();
-    if(editId)$('#t-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.types[editId];remove('types',editId);openType();toast('Type deleted. Its items keep going, uncoloured.',()=>save('types',editId,old))};
+    if(editId)$('#t-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.types[editId];remove('types',editId);openType();toast('Type deleted. Its items keep going, uncolored.',()=>save('types',editId,old))};
     $('#fType').onsubmit=e=>{e.preventDefault();const name=$('#t-name').value.trim();if(!name){$('#t-name').focus();return}
       save('types',editId||uid('t'),{name,color:hex(color)||TCOL[0],created:t.created||Date.now()});snd('chime');toast(editId?'Type saved.':`Added “${name}”.`);back?back():openType()};
   });
@@ -1100,11 +1108,15 @@ function openCopy(){
   });
 }
 
+const userThemes=()=>(Array.isArray(S.prefs.userThemes)?S.prefs.userThemes:[]).filter(t=>t&&hex(t.c1)&&hex(t.c2));
+function themeSw(fresh){const p=S.prefs;
+  return Object.entries(THEMES).map(([k,[a,b,n]])=>`<button type="button" data-t="${k}" aria-label="${n}" aria-pressed="${p.theme===k}" style="background:linear-gradient(135deg,${a} 45%,${b} 55%)"></button>`).join('')
+    +userThemes().map((t,i)=>`<button type="button" class="mine ${fresh===t.id?'fresh':''}" data-t="u:${esc(t.id)}" aria-label="My preset ${i+1}" aria-pressed="${p.theme==='u:'+t.id}" style="background:linear-gradient(135deg,${t.c1} 45%,${t.c2} 55%)"></button>`).join('')}
 function openSettings(){
   const p=S.prefs;
   openSheet(`<h2>Settings</h2>
-  <div class="f"><span class="lab">Colour theme</span><div class="sw" id="s-theme">${Object.entries(THEMES).map(([k,[a,b,n]])=>`<button type="button" data-t="${k}" aria-label="${n}" aria-pressed="${p.theme===k}" style="background:linear-gradient(135deg,${a} 45%,${b} 55%)"></button>`).join('')}</div>
-  <div class="row" style="align-items:center;margin-top:6px"><label style="flex:0 1 auto">Custom</label><input type="color" id="s-c1" value="${hex(p.c1)||DEF.c1}" aria-label="Main colour"><input type="color" id="s-c2" value="${hex(p.c2)||DEF.c2}" aria-label="Second colour"></div></div>
+  <div class="f"><span class="lab">Color Theme</span><div class="sw" id="s-theme">${themeSw()}</div>
+  <div class="row" style="align-items:center;margin-top:6px"><label style="flex:0 1 auto">Custom</label><input type="color" id="s-c1" value="${hex(p.c1)||DEF.c1}" aria-label="Main color"><input type="color" id="s-c2" value="${hex(p.c2)||DEF.c2}" aria-label="Second color"><button type="button" class="pill" id="s-tsave" style="flex:0 1 auto">Save as preset</button><button type="button" class="pill ndel" id="s-tdel" style="flex:0 1 auto" ${String(p.theme).startsWith('u:')?'':'hidden'}>Remove preset</button></div></div>
   <div class="f"><span class="lab">Background</span><div class="bgs" id="s-bg">${Object.entries(BGS).map(([k,[n,g]])=>`<button type="button" data-b="${k}" aria-pressed="${!p.bgAsset&&p.bg===k}" style="background-image:${bubbles},${g}">${n}</button>`).join('')}<button type="button" id="s-photo" aria-pressed="${!!(p.bgAsset&&photo)}" style="${p.bgAsset&&PHOTO_RE.test(photo)?`background-image:url('${photo}')`:'background:var(--glass);color:var(--ink);text-shadow:none'}">${p.bgAsset&&photo?'New photo':'+ Photo'}</button></div><p class="note" id="s-pnote">Pick a wallpaper from your phone or PC.</p></div>
   <div class="f"><label for="s-size">Text size: <span id="s-sv">${p.size}</span>px</label><input type="range" id="s-size" min="13" max="22" step="1" value="${p.size}"></div>
   <div class="f"><span class="lab">Font</span><div class="seg" id="s-font">${Object.entries(FONTS).map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${p.font===f}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div>
@@ -1114,9 +1126,19 @@ function openSettings(){
   ${user?`<div class="f"><span class="lab">Account</span><div class="acct"><b>${esc(user.email)}</b><button class="btn" type="button" id="s-out">Sign out</button></div><p class="note">Sign in with the same email on your phone and PC to share one planner.</p></div>`:hasCfg?'':'<div class="f"><span class="lab">Sync</span><p class="note" style="margin:0">Sync isn’t set up yet, so this planner is saved on this device only.</p></div>'}
   <div class="acts"><button class="btn pri" type="button" id="s-done">Done</button><button class="btn" type="button" id="s-reset">Reset look</button></div>`,()=>{
     const press=(sel,attr,v)=>sheet.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===v));
-    $('#s-theme').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const[c1,c2]=THEMES[b.dataset.t];setPrefs({theme:b.dataset.t,c1,c2},1);$('#s-c1').value=c1;$('#s-c2').value=c2;press('#s-theme button','t',b.dataset.t)};
-    $('#s-c1').oninput=e=>{setPrefs({theme:'custom',c1:e.target.value});press('#s-theme button','t','')};
-    $('#s-c2').oninput=e=>{setPrefs({theme:'custom',c2:e.target.value});press('#s-theme button','t','')};
+    const mineOn=()=>{$('#s-tdel').hidden=!String(S.prefs.theme).startsWith('u:')};
+    $('#s-theme').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,u=t.startsWith('u:')?userThemes().find(x=>'u:'+x.id===t):null,pair=u?[u.c1,u.c2]:THEMES[t];if(!pair)return;
+      const[c1,c2]=pair;snd('soft');setPrefs({theme:t,c1,c2},1);$('#s-c1').value=c1;$('#s-c2').value=c2;press('#s-theme button','t',t);mineOn()};
+    $('#s-c1').oninput=e=>{setPrefs({theme:'custom',c1:e.target.value});press('#s-theme button','t','');mineOn()};
+    $('#s-c2').oninput=e=>{setPrefs({theme:'custom',c2:e.target.value});press('#s-theme button','t','');mineOn()};
+    $('#s-tsave').onclick=()=>{const c1=hex($('#s-c1').value),c2=hex($('#s-c2').value),list=userThemes();if(!c1||!c2)return;
+      const eq=(a,b)=>a.toLowerCase()===b.toLowerCase(),same=Object.values(THEMES).find(v=>eq(v[0],c1)&&eq(v[1],c2))||list.find(x=>eq(x.c1,c1)&&eq(x.c2,c2));
+      if(same){toast('That theme is already saved.');return}
+      if(list.length>=12){toast('You can keep up to 12 presets. Remove one first.');return}
+      const id=uid('t');setPrefs({userThemes:[...list,{id,c1,c2}],theme:'u:'+id},1);$('#s-theme').innerHTML=themeSw(id);mineOn();snd('chime');toast('Saved as a new preset.')};
+    $('#s-tdel').onclick=()=>{const t=String(S.prefs.theme);if(!t.startsWith('u:'))return;const list=userThemes(),gone=list.find(x=>'u:'+x.id===t);
+      setPrefs({userThemes:list.filter(x=>'u:'+x.id!==t),theme:'custom'},1);$('#s-theme').innerHTML=themeSw();mineOn();snd('del');
+      if(gone)toast('Preset removed.',()=>{setPrefs({userThemes:[...userThemes(),gone],theme:t},1);if(!scrim.hidden&&$('#s-theme')){$('#s-theme').innerHTML=themeSw();mineOn()}})};
     $('#s-bg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-photo'){$('#photo').click();return}setPrefs({bg:b.dataset.b,bgAsset:''},1);press('#s-bg [data-b]','b',b.dataset.b);$('#s-photo').setAttribute('aria-pressed','false')};
     $('#s-size').oninput=e=>{$('#s-sv').textContent=e.target.value;setPrefs({size:+e.target.value})};
     $('#s-font').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;setPrefs({font:b.dataset.f},1);press('#s-font button','f',b.dataset.f)};
