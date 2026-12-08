@@ -119,7 +119,7 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 .tog input:checked+i::after{transform:translateX(22px)}
 .tog input:focus-visible+i{outline:2px solid var(--c1);outline-offset:2px}
 #f-remmin{width:auto;min-width:96px}#f-remmin:disabled{opacity:.5}
-.orb{cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 88%}
+.orb{cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 50%}
 @media(min-width:900px){.dayb .l{font-size:calc(1.05rem + 4px)}.pager,.strip{transition:grid-template-columns .45s cubic-bezier(.25,1,.4,1)}}
 @media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow-x:visible;overflow-y:auto;max-height:calc(100vh - 230px);border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .allday .chk[aria-pressed=true]::after{left:8px;top:3px;width:8px;height:14px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
@@ -595,7 +595,7 @@ function noise(dur,vol,freq,q,type,delay,f1){const a=ac();if(!a)return;
 const SFX={
   fabOpen:()=>{tone(290,780,.15,.2);tone(560,1240,.13,.13,'sine',.075);noise(.05,.05,1800,2,'bandpass',.02)},  /* boop-whoop */
   fabClose:()=>{tone(760,300,.15,.15)},
-  globe:()=>{tone(300,700,.13,.18);tone(520,1080,.11,.12,'sine',.09);tone(820,1560,.09,.08,'sine',.17);noise(.14,.04,1300,2,'bandpass',.02,2600)},  /* bloop-bloop-bloop */
+  globe:()=>{const p=.86+Math.random()*.3;tone(300*p,700*p,.13,.18);tone(520*p,1080*p,.11,.12,'sine',.09);tone(820*p,1560*p,.09,.08,'sine',.17);noise(.14,.04,1300*p,2,'bandpass',.02,2600*p)},  /* bloop-bloop-bloop, a little higher or lower each time */
   mini:()=>{tone(900,1400,.08,.13);noise(.02,.06,3000,3)},
   tab:()=>{noise(.022,.12,3400,2.5)},
   pick:()=>{noise(.018,.26,2800,3);tone(640,980,.07,.07,'triangle')},
@@ -611,7 +611,7 @@ const SFX={
 };
 function snd(n,v){if(!sndOn()||!SFX[n])return;try{SFX[n](v)}catch{}}
 /* tapping the globe logo: a bubbly hop */
-document.addEventListener('click',e=>{const o=e.target.closest('.orb');if(!o)return;snd('globe');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;o.getAnimations().forEach(a=>a.cancel());o.animate([{transform:'none'},{transform:'translateY(3px) scale(1.16,.8)',offset:.14},{transform:'translateY(-16px) scale(.9,1.12) rotate(-9deg)',offset:.4},{transform:'translateY(1px) scale(1.12,.86) rotate(2deg)',offset:.62},{transform:'translateY(-6px) scale(.97,1.04) rotate(4deg)',offset:.8},{transform:'none'}],{duration:720,easing:'ease-out'})});
+document.addEventListener('click',e=>{const o=e.target.closest('.orb');if(!o)return;snd('globe');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;o.getAnimations().forEach(a=>a.cancel());o.animate([{transform:'scale(1)'},{transform:'scale(.8)',offset:.14},{transform:'scale(1.16)',offset:.34},{transform:'scale(.93)',offset:.52},{transform:'scale(1.05)',offset:.7},{transform:'scale(.985)',offset:.86},{transform:'scale(1)'}],{duration:760,easing:'ease-in-out'})});
 
 /* ---------- check-off bubbles: tap a check, the item becomes a glass bubble.
    Tap the bubble to finish it, or drag it back onto its dashed placeholder to undo. ---------- */
