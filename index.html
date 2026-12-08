@@ -58,8 +58,34 @@ h1{margin:0;font-size:1.9rem;line-height:1.05;letter-spacing:-.02em;font-weight:
 ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .item{--tc:var(--c1);display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 16%,var(--glass)),color-mix(in srgb,var(--tc) 30%,var(--glass2)));border:1px solid color-mix(in srgb,var(--tc) 45%,var(--edge))}
 .chk{flex:none;width:36px;height:36px;margin:4px;border-radius:50%;border:2px solid var(--tc);background:radial-gradient(circle at 50% 30%,#fff,rgba(255,255,255,.4));position:relative}
-.chk[aria-pressed=true]{background:radial-gradient(circle at 40% 28%,#fff 0 14%,transparent 15%),radial-gradient(circle,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc))}
-.chk[aria-pressed=true]::after{content:"";position:absolute;left:11px;top:6px;width:9px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+/* ticked: a glossy candy button, check mark dead center, a glass shine across the top */
+.chk[aria-pressed=true]{border-color:color-mix(in srgb,var(--tc) 70%,#000);background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--tc) 40%,#fff) 0 30%,transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--tc) 75%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 78%,#000));box-shadow:inset 0 -3px 5px color-mix(in srgb,var(--tc) 60%,#000),inset 0 1px 1px rgba(255,255,255,.8),0 2px 6px color-mix(in srgb,var(--tc) 45%,transparent)}
+.chk[aria-pressed=true]::before{content:"";position:absolute;inset:0;margin:auto;width:62%;height:62%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.6l4.6 4.6L19 7.6' fill='none' stroke='rgba(0,30,60,.35)' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' transform='translate(0 1)'/%3E%3Cpath d='M5 12.6l4.6 4.6L19 7.6' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.chk[aria-pressed=true]::after{content:"";position:absolute;left:13%;right:13%;top:4%;height:46%;border-radius:50%/60% 60% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.18));pointer-events:none}
+.chk.sm{width:26px;height:26px;margin:0;border-width:2px}
+.chk.just{animation:cpop .42s cubic-bezier(.3,1.7,.5,1)}
+@keyframes cpop{0%{transform:scale(.6)}60%{transform:scale(1.18)}}
+.item.goal{flex-wrap:wrap}
+.gst{flex:1 0 100%;padding:0 6px 4px 54px;display:grid;gap:6px}
+.gst.empty1{padding-top:0}
+.gprog{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--soft);font-weight:600}
+.gprog .bar{flex:1;margin:0;height:8px}
+.glist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.glist li{display:flex;align-items:center;gap:10px;min-height:34px;font-size:.95rem}
+.glist li span{overflow-wrap:anywhere}
+.glist li.sdone span{text-decoration:line-through;opacity:.6}
+.gadd{justify-self:start;border:1px dashed color-mix(in srgb,var(--tc) 55%,var(--edge));background:rgba(255,255,255,.35);border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:.88rem;color:var(--ink)}
+.gin{min-height:40px;padding:6px 12px;font-size:.95rem}
+.nlk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:radial-gradient(ellipse 70% 45% at 50% 15%,rgba(255,255,255,.9),transparent 70%),var(--glass);color:var(--c1);display:grid;place-items:center;padding:0}
+.nlk svg{width:20px;height:20px}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.srow{display:flex;align-items:center;gap:8px}
+.srow .sin{flex:1;min-height:42px}
+.sx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);font-size:1.3rem;line-height:1;color:var(--soft)}
+.nfrom{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:-4px 0 14px;padding:10px 12px;border-radius:16px;border:1px solid var(--edge);background:color-mix(in srgb,var(--c1) 10%,var(--glass))}
+.nfrom b{font-weight:700}.nfrom small{display:block;color:var(--soft)}
+.nic{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),var(--c1)}
+.nic svg{width:18px;height:18px}
 .it-main{flex:1;text-align:left;border:0;background:none;padding:6px 2px;display:grid;gap:2px;min-height:44px}
 .it-t{font-weight:600;font-size:1.05rem;line-height:1.2;overflow-wrap:anywhere}
 .done .it-t{text-decoration:line-through;opacity:.6}
@@ -107,7 +133,6 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 .bt{font-weight:700;font-size:.85rem;line-height:1.15;overflow-wrap:anywhere}
 .bm{font-size:.75rem;white-space:nowrap}
 .blk .chk{position:absolute;top:2px;right:2px;width:24px;height:24px;margin:0;border-width:2px}
-.blk .chk[aria-pressed=true]::after{left:7px;top:3px;width:6px;height:11px;border-width:0 2px 2px 0}
 .rz{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize}
 .rz::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:rgba(11,42,64,.35)}
 .cnt{color:var(--soft);font-weight:400}
@@ -122,7 +147,7 @@ details.donebox summary{cursor:pointer;color:var(--soft);font-size:.9rem;padding
 #f-remmin{width:auto;min-width:96px}#f-remmin:disabled{opacity:.5}
 .orb{cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 50%}
 @media(min-width:900px){.dayb .l{font-size:calc(1.05rem + 4px)}.pager,.strip{transition:grid-template-columns .45s cubic-bezier(.25,1,.4,1)}}
-@media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible;border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .allday .chk[aria-pressed=true]::after{left:8px;top:3px;width:8px;height:14px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
+@media(min-width:900px){.pager{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible;border-radius:0}.day{padding:0}.day>.glass{padding:8px}.day.sel>.glass{border:2px solid var(--c1)}.tl{height:auto;overflow:visible}.day:not(:first-child) .hr span{display:none}.day .item{padding:4px}.day .allday .chk{width:28px;height:28px;margin:2px}.day .it-t{font-size:.95rem}.day .meta{font-size:.8rem}.blk{padding-right:26px}}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
 .fab>*{pointer-events:auto}
 .big{width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.9);color:#fff;background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 70%,var(--c2),var(--c1) 80%);box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),0 8px 22px rgba(0,50,110,.4);display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -256,6 +281,14 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .nbody .nd.fresh{animation:nstamp 1.1s ease-out}
 @keyframes nstamp{0%{opacity:0;transform:translateX(-10px);color:var(--c1)}35%{opacity:1;transform:none;color:var(--c1);text-shadow:0 0 10px color-mix(in srgb,var(--c1) 60%,transparent)}}
 .nbody hr.nsep{border:0;height:2px;margin:18px 0 12px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c1) 45%,transparent),color-mix(in srgb,var(--c2) 45%,transparent),transparent)}
+/* text picked in a note becomes a to-do: the button only shows while text is selected */
+.nmk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#fff;border-color:rgba(255,255,255,.85);background:radial-gradient(ellipse 70% 45% at 50% 12%,rgba(255,255,255,.7),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c2) 70%,#fff),var(--c2));box-shadow:0 3px 10px color-mix(in srgb,var(--c2) 45%,transparent);animation:nmkin .3s cubic-bezier(.3,1.6,.5,1)}
+.nmk svg{width:18px;height:18px;flex:none}
+@keyframes nmkin{from{opacity:0;transform:scale(.5)}}
+.nbody .nlink{background:color-mix(in srgb,var(--c2) 16%,transparent);border-bottom:2px dotted color-mix(in srgb,var(--c2) 80%,#000);border-radius:3px}
+.nbody .nlink.flash{animation:nflash 1.8s ease-out}
+@keyframes nflash{0%,30%{background:color-mix(in srgb,var(--c2) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--c2) 35%,transparent)}}
+@media(max-width:600px){.nmk svg{display:none}.nmk{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 </style>
 </head>
@@ -471,8 +504,20 @@ function card(it,k,opt={}){
   if(hasDT(it)&&!isT(it.time)&&!opt.daily)m.push('<span class="chip">Times vary by day</span>');
   if(opt.notes&&it.notes)m.push(`<span>${esc(String(it.notes).slice(0,90))}</span>`);
   const gh=!done&&isBub(it.id,k);if(gh)m.unshift('<span class="chip">Tap its bubble to finish</span>');
-  return `<li class="item ${done?'done':''} ${gh?'ghost':''} ${opt.cls||''}" ${gh?`data-ghost="${esc(bkey(it.id,k))}"`:''} ${c?`style="--tc:${c}"`:''}><button class="chk" data-act="toggle" data-id="${esc(it.id)}" data-k="${k}" aria-pressed="${done}" aria-label="${gh?`${esc(it.title)} is in a bubble`:`Mark ${esc(it.title)} done`}"></button><button class="it-main" data-act="edit" data-id="${esc(it.id)}"><span class="it-t">${esc(it.title)}</span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button></li>`;
+  return `<li class="item ${done?'done':''} ${gh?'ghost':''} ${opt.cls||''}" ${gh?`data-ghost="${esc(bkey(it.id,k))}"`:''} ${c?`style="--tc:${c}"`:''}><button class="chk" data-act="toggle" data-id="${esc(it.id)}" data-k="${k}" aria-pressed="${done}" aria-label="${gh?`${esc(it.title)} is in a bubble`:`Mark ${esc(it.title)} done`}"></button><button class="it-main" data-act="edit" data-id="${esc(it.id)}"><span class="it-t">${esc(it.title)}</span>${m.length?`<span class="meta">${m.join('')}</span>`:''}</button>${it.src&&S.notes[it.src.n]?`<button class="nlk" data-act="gonote" data-id="${esc(it.id)}" aria-label="Open the note this came from">${NOTE_IC}</button>`:''}${it.kind==='life'?goalSteps(it):''}</li>`;
 }
+/* a goal's steps: a progress bar, a checklist, and a quick way to add one */
+function goalSteps(it){
+  const st=Array.isArray(it.steps)?it.steps:[],n=st.filter(s=>s.done).length,adding=S.stepAdd===it.id,just=S.justStep;
+  if(!st.length&&!adding)return `<div class="gst empty1"><button class="gadd" data-act="addstep" data-id="${esc(it.id)}">+ Add steps</button></div>`;
+  return `<div class="gst">${st.length?`<div class="gprog"><div class="bar"><i style="width:${Math.round(n/st.length*100)}%"></i></div><span>${n} of ${st.length} ${st.length===1?'step':'steps'}</span></div>`:''}<ul class="glist">${st.map(s=>`<li class="${s.done?'sdone':''}"><button class="chk sm ${just===s.id?'just':''}" data-act="step" data-id="${esc(it.id)}" data-s="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="${esc(s.t)}: ${s.done?'done':'not done'}"></button><span>${esc(s.t)}</span></li>`).join('')}</ul>${adding?`<input class="in gin" data-id="${esc(it.id)}" maxlength="140" placeholder="New step, then Enter" enterkeyhint="done" aria-label="New step">`:`<button class="gadd" data-act="addstep" data-id="${esc(it.id)}">+ Add step</button>`}</div>`;
+}
+function toggleStep(id,sid){
+  const it=S.items[id];if(!it||!Array.isArray(it.steps))return;const steps=it.steps.map(s=>s.id===sid?{...s,done:!s.done}:s),on=steps.find(s=>s.id===sid)?.done;
+  S.justStep=on?sid:null;save('items',id,{...it,steps});clearTimeout(S.jsT);S.jsT=setTimeout(()=>{S.justStep=null},500);snd(on?'step':'soft');
+  if(on&&!it.done&&steps.every(s=>s.done)){setTimeout(()=>snd('chime'),180);toast(`Every step of “${it.title}” is done!`,()=>{const c=S.items[id];if(c&&!c.done)toggle(id,key(new Date()))},'Mark achieved')}
+}
+function addGoalStep(id,t){const it=S.items[id];t=String(t||'').trim().slice(0,140);if(!it||!t)return;save('items',id,{...it,steps:[...(Array.isArray(it.steps)?it.steps:[]),{id:uid('s'),t,done:false}]});snd('mini')}
 const section=(title,hint,kind,body)=>`<section class="panel glass"><h2><span>${title}</span><button class="add" data-act="new" data-kind="${kind}" aria-label="Add to ${title}">+</button></h2><p class="hint">${hint}</p>${body}</section>`;
 function listBlock(items,k,opt,emptyText){
   const open=items.filter(i=>!isDone(i,k)),done=items.filter(i=>isDone(i,k));
@@ -532,7 +577,10 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   {const tb=document.querySelector('.tabs'),sb=tb&&tb.querySelector('[aria-selected=true]');if(sb&&tb.scrollWidth>tb.clientWidth){const l=tb.scrollLeft+sb.getBoundingClientRect().left-tb.getBoundingClientRect().left-(tb.clientWidth-sb.offsetWidth)/2;if(Math.abs(tb.scrollLeft-l)>2)tb.scrollTo({left:l,behavior:'smooth'})}}
   const ed=$('#ned'),keepEd=S.tab==='notes'&&S.note&&S.notes[S.note]&&ed&&ed.dataset.id===S.note;
+  /* a half-typed new goal step survives a redraw */
+  const gi=$('.gin'),gk=gi&&{id:gi.dataset.id,v:gi.value,f:document.activeElement===gi};
   if(!keepEd){v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():S.tab==='cal'?viewCal():viewNotes();if(S.tab==='notes'&&S.note)bindEditor()}
+  {const g=$('.gin');if(g){if(gk&&gk.id===g.dataset.id)g.value=gk.v;if(S.stepFocus||(gk&&gk.f)){S.stepFocus=0;g.focus({preventScroll:true})}}}
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   if(S.tab==='cal'){bindPager(keep);widenSel()}
   lensDirty();sweepSoon();para();
@@ -627,10 +675,11 @@ const NSTY=['color','background-color','font-size','font-weight','font-style','t
 function cleanTree(root){for(const n of [...root.childNodes]){if(n.nodeType===3)continue;if(n.nodeType!==1){n.remove();continue}cleanTree(n);
   if(!NTAG.has(n.tagName)){n.replaceWith(...n.childNodes);continue}
   const st=NSTY.map(k=>[k,n.style.getPropertyValue(k)]).filter(([,v])=>v&&!/url|expression|[\\<>]/i.test(v));
-  const cls=String(n.getAttribute('class')||'').split(/\s+/),dd=n.getAttribute('data-d')||'',fc=n.getAttribute('color')||'',fz=n.getAttribute('size')||'';
+  const cls=String(n.getAttribute('class')||'').split(/\s+/),dd=n.getAttribute('data-d')||'',dl=n.getAttribute('data-l')||'',fc=n.getAttribute('color')||'',fz=n.getAttribute('size')||'';
   for(const a of [...n.attributes])n.removeAttribute(a.name);
   st.forEach(([k,v])=>n.style.setProperty(k,v));
-  if(n.tagName==='P'&&cls.includes('nd')&&/^\d{4}-\d\d-\d\d$/.test(dd)){n.className='nd';n.setAttribute('data-d',dd);n.setAttribute('contenteditable','false')}
+  if(n.tagName==='SPAN'&&cls.includes('nlink')&&/^[\w-]{1,40}$/.test(dl))n.className='nlink',n.setAttribute('data-l',dl);
+  else if(n.tagName==='P'&&cls.includes('nd')&&/^\d{4}-\d\d-\d\d$/.test(dd)){n.className='nd';n.setAttribute('data-d',dd);n.setAttribute('contenteditable','false')}
   else if(n.tagName==='HR'&&cls.includes('nsep'))n.className='nsep';
   if(n.tagName==='FONT'){if(/^(#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.,\s%]+\))$/i.test(fc))n.setAttribute('color',fc);if(/^[1-7]$/.test(fz))n.setAttribute('size',fz)}}}
 function cleanHTML(h){const t=document.createElement('template');t.innerHTML=String(h||'');cleanTree(t.content);return t.innerHTML}
@@ -662,7 +711,7 @@ let NE=null,fmtOpen=false,nRange=null;
 function noteEditor(n){
   const sty=[['bold','B','Bold','font-weight:800'],['italic','I','Italic','font-style:italic;font-family:Georgia,serif'],['underline','U','Underline','text-decoration:underline'],['strikeThrough','S','Strikethrough','text-decoration:line-through']];
   return `<div class="ned" id="ned" data-id="${esc(S.note)}">
-<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
+<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill nmk" id="nmk" data-act="nmk" hidden></button><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
 <div class="ntools ${fmtOpen?'open':''}" id="ntools"><div>
 <div class="ntrow"><span class="nlab">Style</span>${sty.map(([c,l,a,st])=>`<button type="button" class="ntb" data-cmd="${c}" aria-label="${a}" aria-pressed="false"><span style="${st}">${l}</span></button>`).join('')}<button type="button" class="ntb" data-cmd="removeFormat">Clear</button></div>
 <div class="ntrow"><span class="nlab">Size</span>${FSZ.map(([v,l,em])=>`<button type="button" class="ntb" data-size="${v}" aria-label="${l} text"><span style="font-size:${em}">A</span></button>`).join('')}</div>
@@ -705,7 +754,9 @@ function bindEditor(){
   tin.addEventListener('input',dirtyNote);
   tin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();caretEnd(body)}});
   body.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
-  const tools=$('#ntools');
+  const tools=$('#ntools'),mk=$('#nmk');
+  /* tapping the to-do button must not drop the text selection */
+  ['pointerdown','mousedown'].forEach(t=>mk.addEventListener(t,e=>e.preventDefault()));
   tools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
   tools.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
   tools.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -722,7 +773,50 @@ function bindEditor(){
   paintTools();
 }
 function paintTools(){document.querySelectorAll('#ntools [data-cmd]').forEach(b=>{if(b.dataset.cmd==='removeFormat')return;let on=false;try{on=document.queryCommandState(b.dataset.cmd)}catch{}b.setAttribute('aria-pressed',on)})}
-document.addEventListener('selectionchange',()=>{if(!NE)return;const body=$('#nbody'),s=getSelection();if(body&&s.rangeCount&&body.contains(s.anchorNode)){nRange=s.getRangeAt(0).cloneRange();paintTools()}});
+document.addEventListener('selectionchange',()=>{if(!NE)return;const body=$('#nbody'),s=getSelection();if(body&&s.rangeCount&&body.contains(s.anchorNode)){nRange=s.getRangeAt(0).cloneRange();paintTools();paintMk()}else if(document.activeElement!==$('#nmk'))paintMk(true)});
+/* the to-do button: "+ To-do" while text is selected; "Open to-do" when the cursor is in text that already has one */
+const linkedItem=l=>Object.keys(S.items).find(i=>S.items[i].src&&S.items[i].src.l===l);
+function paintMk(off){
+  const b=$('#nmk');if(!b)return;let mode='',l='';
+  if(!off&&nRange){
+    if(!nRange.collapsed&&nRange.toString().trim())mode='make';
+    else{const n=nRange.startContainer,el=(n.nodeType===3?n.parentNode:n),lk=el.closest&&el.closest('.nlink');if(lk&&linkedItem(lk.dataset.l)){mode='open';l=lk.dataset.l}}}
+  if(b.dataset.mode===mode&&b.dataset.l===l)return;
+  b.dataset.mode=mode;b.dataset.l=l;b.hidden=!mode;
+  b.innerHTML=mode==='make'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>+ To-do`:mode==='open'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>Open to-do`:'';
+  b.setAttribute('aria-label',mode==='make'?'Make a to-do or goal from the selected text':'Open the to-do linked to this text');
+  if(mode)snd('fmt');
+}
+/* wrap the picked text (it may run across several lines) in linked spans */
+function linkRange(r,lid){
+  const body=$('#nbody');if(!body||!body.contains(r.commonAncestorContainer))return[];
+  const root=r.commonAncestorContainer.nodeType===3?r.commonAncestorContainer.parentNode:r.commonAncestorContainer;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ts=[];let n;
+  while(n=w.nextNode())if(r.intersectsNode(n)&&!(n.parentNode.closest&&n.parentNode.closest('.nd'))&&n.data.replace(/​/g,'').trim())ts.push(n);
+  const out=[];
+  for(let t of ts){const s=t===r.startContainer?r.startOffset:0,e=t===r.endContainer?r.endOffset:t.data.length;if(e<=s)continue;
+    if(e<t.data.length)t.splitText(e);if(s>0)t=t.splitText(s);
+    const sp=document.createElement('span');sp.className='nlink';sp.dataset.l=lid;t.before(sp);sp.appendChild(t);out.push(sp)}
+  return out;
+}
+function makeFromSel(){
+  if(!NE||!nRange||nRange.collapsed)return;const r=nRange.cloneRange(),f=r.cloneContents();
+  f.querySelectorAll('.nd').forEach(e=>e.remove());f.querySelectorAll('p,div,br,hr').forEach(e=>e.after(' '));
+  const txt=f.textContent.replace(/​/g,'').replace(/\s+/g,' ').trim();if(!txt)return;
+  flushNote();const nid=S.note,lid=uid('l');snd('mini');
+  openItem(null,{kind:'whenever',title:txt.slice(0,140),src:{n:nid,l:lid}},{fromNote:1,onSaved:(id,it)=>{
+    if(S.note===nid&&$('#nbody')){const sp=linkRange(r,lid);if(sp.length){getSelection().removeAllRanges();nRange=null;paintMk(true);sp.forEach(e=>e.classList.add('flash'));NE.dirty=true;flushNote()}}
+    toast(it.kind==='life'?'Goal added, linked to that text.':'To-do added, linked to that text.')}});
+}
+/* from a to-do back to the note, scrolled to the linked text, which glows */
+function goNote(src){
+  if(!src||!S.notes[src.n]){toast('That note was deleted.');return}
+  const here=S.tab==='notes'&&S.note===src.n&&$('#nbody');
+  if(!here){if(S.tab==='notes'&&S.note)closeNote(true);S.tab='notes';try{history.replaceState(null,'','#notes')}catch{}S.note=src.n;snd('page');render()}
+  const sp=[...document.querySelectorAll(`#nbody .nlink[data-l="${CSS.escape(src.l)}"]`)];
+  if(!sp.length){scrollTo(0,0);return}
+  setTimeout(()=>{sp[0].scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});sp.forEach(e=>{e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')})},here?0:120);
+}
 function dirtyNote(){if(!NE)return;NE.dirty=true;const s=$('#nsave');if(s){s.textContent='Saving…';s.className='nsave'}clearTimeout(NE.t);NE.t=setTimeout(flushNote,700)}
 function flushNote(){
   if(!NE||!NE.dirty)return;clearTimeout(NE.t);NE.dirty=false;
@@ -790,9 +884,19 @@ document.addEventListener('click',e=>{
   else if(a==='opennote'){flushNote();S.note=b.dataset.id;snd('page');render();scrollTo(0,0)}
   else if(a==='closenote')closeNote();
   else if(a==='delnote')delNote();
+  else if(a==='nmk'){if(b.dataset.mode==='make')makeFromSel();else if(b.dataset.mode==='open'){const i=linkedItem(b.dataset.l);if(i){flushNote();snd('mini');openItem(i)}}}
+  else if(a==='step')toggleStep(b.dataset.id,b.dataset.s);
+  else if(a==='addstep'){S.stepAdd=b.dataset.id;S.stepFocus=1;snd('mini');render()}
+  else if(a==='gonote'){const it=S.items[b.dataset.id];it&&goNote(it.src)}
   else if(a==='nfmt'){fmtOpen=!fmtOpen;b.setAttribute('aria-expanded',fmtOpen);$('#ntools').classList.toggle('open',fmtOpen);snd(fmtOpen?'mini':'fabClose')}
   else if(a==='nsort'){if(S.prefs.noteSort!==b.dataset.s){snd('tab');setPrefs({noteSort:b.dataset.s},1);S.nAnim=1;render()}}
 });
+/* typing a new step right on a goal card: Enter adds it and keeps the box open for the next one */
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gin');if(!g)return;
+  if(e.key==='Enter'){e.preventDefault();const t=g.value;if(!t.trim()){S.stepAdd=null;render();return}g.value='';S.stepFocus=1;addGoalStep(g.dataset.id,t)}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();S.stepAdd=null;render()}});
+document.addEventListener('focusout',e=>{const g=e.target.closest&&e.target.closest('.gin');if(!g)return;
+  setTimeout(()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('gin'))return;const cur=$('.gin');if(!cur||!S.stepAdd)return;const t=cur.value;S.stepAdd=null;cur.value='';if(t.trim())addGoalStep(cur.dataset.id,t);else render()},150)});
 const fab=$('#fab');
 function closeFab(){fab.classList.remove('open');$('#fabBtn').setAttribute('aria-expanded','false')}
 $('#fabBtn').addEventListener('click',()=>{const o=fab.classList.toggle('open');$('#fabBtn').setAttribute('aria-expanded',o);snd(o?'fabOpen':'fabClose')});
@@ -847,6 +951,7 @@ const SFX={
   newnote:()=>{tone(520,1040,.14,.14);tone(780,1560,.16,.1,'sine',.08);noise(.08,.05,2400,2,'bandpass',.02,5000)},
   stamp:()=>{noise(.035,.2,1300,2);tone(1180,1190,.25,.07,'sine',.04);tone(1770,1780,.32,.05,'sine',.12)},  /* thunk, then a ting */
   fmt:()=>{noise(.016,.16,3200,3);tone(880,1100,.05,.05)},
+  step:()=>{noise(.02,.14,2600,3);tone(660,990,.07,.1);tone(990,1320,.09,.07,'sine',.06)},  /* little two-note tick */
   soft:()=>{tone(620,760,.06,.06)}
 };
 function snd(n,v){if(!sndOn()||!SFX[n])return;const a=ac();if(!a)return;const go=()=>{try{SFX[n](v)}catch{}};
@@ -1015,12 +1120,17 @@ function closeSheet(){scrim.hidden=true;sheet.innerHTML=''}
 scrim.addEventListener('click',e=>{if(e.target===scrim)closeSheet()});
 const typeChips=(sel)=>`<button type="button" class="tchip" data-type="" aria-pressed="${!sel}" style="--tc:var(--c1)"><i></i>None</button>`+Object.entries(S.types).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name))).map(([id,t])=>`<button type="button" class="tchip" data-type="${esc(id)}" aria-pressed="${sel===id}" style="--tc:${hex(t.color)||'var(--c1)'}"><i></i>${esc(t.name)}</button>`).join('');
 
-function openItem(id,preset={}){
-  const it=id?{...S.items[id]}:{kind:'whenever',title:'',type:'',date:'',time:'',notes:'',days:[],...preset};
+const NOTE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>';
+const stepRow=s=>`<li class="srow" data-s="${esc(s.id)}"><button type="button" class="chk sm" aria-pressed="${!!s.done}" aria-label="Step done" style="--tc:var(--c2)"></button><input class="in sin" value="${esc(s.t)}" maxlength="140" placeholder="A step, e.g. Pick a CPU" enterkeyhint="next" aria-label="Step"><button type="button" class="sx" aria-label="Remove step">×</button></li>`;
+const readSteps=()=>[...sheet.querySelectorAll('#f-steps .srow')].map(li=>({id:li.dataset.s,t:li.querySelector('.sin').value.trim().slice(0,140),done:li.querySelector('.chk').getAttribute('aria-pressed')==='true'})).filter(s=>s.t);
+function openItem(id,preset={},opt={}){
+  const it=id?{...S.items[id],...(opt.draft||{})}:{kind:'whenever',title:'',type:'',date:'',time:'',notes:'',days:[],...preset};
   if(!it.kind)return;
   let kind=it.kind,type=it.type||'',days=Array.isArray(it.days)&&it.days.length?[...it.days]:[0,1,2,3,4,5,6],confirm=false,perDay=hasDT(it);
   const pt={};for(let i=0;i<7;i++){const o=hasDT(it)?it.dayTimes[i]:null,t=o?o.time:it.time,du=o?o.dur:it.dur;pt[i]=isT(t)?[t,toHM(Math.min(1439,toMin(t)+(Math.max(15,+du||60))))]:['','']}
-  openSheet(`<form id="fItem"><h2>${id?'Edit':'New'} ${kind==='life'?'goal':'item'}</h2>
+  const src=it.src&&S.notes[it.src.n]?it.src:null;
+  openSheet(`<form id="fItem"><h2 id="f-h">${id?'Edit':'New'} ${kind==='life'?'goal':'item'}${opt.fromNote?' from note':''}</h2>
+  ${src?`<button type="button" class="nfrom" id="f-gonote"><span class="nic">${NOTE_IC}</span><span>From the note <b>${esc(S.notes[src.n].title||'Untitled note')}</b><small>Tap to open it at this spot</small></span></button>`:''}
   <div class="f"><label for="f-title">Title</label><input class="in" id="f-title" required maxlength="140" value="${esc(it.title)}" placeholder="What needs doing?"></div>
   <div class="f"><span class="lab">List</span><div class="seg" id="f-kind">${Object.entries(KINDS).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===kind}">${v}</button>`).join('')}</div></div>
   <div class="f"><span class="lab">Type</span><div class="seg" id="f-type">${typeChips(type)}<button type="button" class="tchip" id="f-newtype" style="--tc:var(--soft)">+ New type</button></div></div>
@@ -1029,20 +1139,35 @@ function openItem(id,preset={}){
   <div class="f" id="w-mode"><span class="lab">Time</span><div class="seg" id="f-mode"><button type="button" data-m="0" aria-pressed="${!perDay}">Same every day</button><button type="button" data-m="1" aria-pressed="${perDay}">Different each day</button></div></div>
   <div class="f" id="w-per"></div>
   <div class="f" id="w-rem"><div class="remrow"><label class="tog"><input type="checkbox" id="f-rem" ${it.remind?'checked':''}><i></i><span>Remind me</span></label><select class="in" id="f-remmin" aria-label="How long before">${REM_OPTS.map(m=>`<option value="${m}" ${m===(+it.remindMin||30)?'selected':''}>${remLab(m)}</option>`).join('')}</select><span>before it starts</span></div><p class="note" id="f-remnote">${it.remind?remNote(notePerm()):'Needs a start time. Turn it on to get a heads-up before this starts.'}</p></div>
+  <div class="f" id="w-steps"><span class="lab">Steps</span><p class="note" style="margin:0">Break the goal into smaller pieces. Tick them off right on the Goals tab.</p><ul class="slist" id="f-steps">${(Array.isArray(it.steps)?it.steps:[]).map(stepRow).join('')}</ul><button type="button" class="pill" id="f-addstep" style="justify-self:start">+ Add step</button></div>
   <div class="f"><label for="f-notes">Notes</label><textarea class="in" id="f-notes" maxlength="2000">${esc(it.notes||'')}</textarea></div>
   <p class="note" id="f-err" hidden></p>
   <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="f-cancel">Cancel</button>${id?'<button class="btn del" type="button" id="f-del">Delete</button>':''}</div></form>`,()=>{
+    /* steps live in the form until Save */
+    const sl=$('#f-steps');
+    const addStep=after=>{const tmp=document.createElement('template');tmp.innerHTML=stepRow({id:uid('s'),t:'',done:false});const li=tmp.content.firstElementChild;after?after.after(li):sl.append(li);li.querySelector('.sin').focus();if(!RM.matches)li.animate([{opacity:0,transform:'translateY(-6px) scale(.96)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});return li};
+    $('#f-addstep').onclick=()=>{addStep(null);snd('mini')};
+    sl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('.srow');
+      if(b.classList.contains('sx')){const nx=li.nextElementSibling||li.previousElementSibling;li.remove();snd('del');nx&&nx.querySelector('.sin').focus();return}
+      if(b.classList.contains('chk')){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);snd(on?'step':'soft')}};
+    sl.onkeydown=e=>{const i=e.target.closest('.sin');if(!i)return;
+      if(e.key==='Enter'){e.preventDefault();if(i.value.trim())addStep(i.closest('.srow'))}
+      else if(e.key==='Backspace'&&!i.value){const li=i.closest('.srow'),pv=li.previousElementSibling;if(pv){e.preventDefault();li.remove();const p=pv.querySelector('.sin');p.focus();p.setSelectionRange(p.value.length,p.value.length)}}};
+    if(src)$('#f-gonote').onclick=()=>{closeSheet();goNote(src)};
     $('#f-time').onchange=()=>{const s=toMin($('#f-time').value);if(s!==null&&(toMin($('#f-end').value)??-1)<=s)$('#f-end').value=toHM(Math.min(1439,s+durOf(it)))};
     const readPer=()=>sheet.querySelectorAll('#w-per .pd').forEach(r=>{const i=+r.dataset.d;pt[i]=[r.querySelector('.s').value,r.querySelector('.e').value]});
     const drawPer=()=>{readPer();$('#w-per').innerHTML=`<span class="lab">Times</span>`+[...days].sort().map(i=>`<div class="pd" data-d="${i}"><span>${WD[i].slice(0,3)}</span><input class="in s" type="time" value="${esc(pt[i][0])}" aria-label="${WD[i]} starts"><span class="to">to</span><input class="in e" type="time" value="${esc(pt[i][1])}" aria-label="${WD[i]} ends"></div>`).join('')+'<p class="note">Leave a day blank to keep it off the timeline that day.</p>';
       sheet.querySelectorAll('#w-per .s').forEach(x=>x.onchange=()=>{const e=x.parentNode.querySelector('.e'),s=toMin(x.value);if(s!==null&&(toMin(e.value)??-1)<=s)e.value=toHM(Math.min(1439,s+60))})};
-    const vis=()=>{const dl=kind==='daily';$('#w-date').hidden=kind!=='due';$('#w-time').hidden=$('#w-end').hidden=!(kind==='due'||(dl&&!perDay));$('#w-days').hidden=!dl;$('#w-mode').hidden=!dl;$('#w-per').hidden=!(dl&&perDay);$('#w-rem').hidden=!(kind==='due'||dl);if(dl&&perDay)drawPer();sheet.querySelectorAll('#f-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));sheet.querySelectorAll('#f-mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===perDay))};vis();
+    const vis=()=>{const dl=kind==='daily';$('#w-date').hidden=kind!=='due';$('#w-time').hidden=$('#w-end').hidden=!(kind==='due'||(dl&&!perDay));$('#w-days').hidden=!dl;$('#w-mode').hidden=!dl;$('#w-per').hidden=!(dl&&perDay);$('#w-rem').hidden=!(kind==='due'||dl);$('#w-steps').hidden=kind!=='life';$('#f-h').textContent=`${id?'Edit':'New'} ${kind==='life'?'goal':'item'}${opt.fromNote?' from note':''}`;if(dl&&perDay)drawPer();sheet.querySelectorAll('#f-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));sheet.querySelectorAll('#f-mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===perDay))};vis();
     $('#f-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.m==='1';if(p===perDay)return;
       if(p){const t=$('#f-time').value,en=$('#f-end').value;if(isT(t))for(let i=0;i<7;i++)if(!isT(pt[i][0]))pt[i]=[t,en]}
       else{readPer();const f=[...days].sort().map(i=>pt[i]).find(x=>isT(x[0]));if(f&&!isT($('#f-time').value)){$('#f-time').value=f[0];$('#f-end').value=f[1]}}
       perDay=p;vis()};
     $('#f-kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;if(kind==='due'&&!$('#f-date').value)$('#f-date').value=S.tab==='cal'?S.sel:key(new Date());vis()};
-    $('#f-type').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-newtype'){openType(null,()=>openItem(id,{...preset,title:$('#f-title').value}));return}type=b.dataset.type;sheet.querySelectorAll('#f-type [data-type]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.type===type))};
+    $('#f-type').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-newtype'){
+        /* remember what was typed now: by the time Back is tapped this form is gone */
+        const keep={...preset,title:$('#f-title').value,kind,type,notes:$('#f-notes').value,steps:readSteps()};if(kind==='due')keep.date=$('#f-date').value;
+        openType(null,nt=>{const d={...keep,...(nt?{type:nt}:{})};id?openItem(id,preset,{...opt,draft:d}):openItem(null,d,opt)});return}type=b.dataset.type;sheet.querySelectorAll('#f-type [data-type]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.type===type))};
     $('#f-days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;days=days.includes(d)?days.filter(x=>x!==d):[...days,d].sort();b.setAttribute('aria-pressed',days.includes(d));if(kind==='daily'&&perDay)drawPer()};
     const remSync=()=>{$('#f-remmin').disabled=!$('#f-rem').checked};remSync();
     $('#f-rem').onchange=async()=>{remSync();snd('tick');if($('#f-rem').checked)$('#f-remnote').textContent=remNote(await askNotify())};
@@ -1059,7 +1184,9 @@ function openItem(id,preset={}){
       const ts=toMin(n.time),te=toMin($('#f-end').value);
       if(ts!==null){if(te!==null&&te<=ts){err.hidden=false;err.textContent='The end time has to be after the start time.';return}n.dur=te!==null?te-ts:durOf(it)}}
       n.remind=$('#f-rem').checked&&(kind==='due'||kind==='daily');n.remindMin=+$('#f-remmin').value||30;delete n.id;if(n.done===undefined)n.done=false;if(kind==='daily'&&!n.doneOn)n.doneOn=[];
-      save('items',id||uid('i'),n);closeSheet();snd('chime');toast(id?'Saved.':'Added.')};
+      if(kind==='life')n.steps=readSteps();
+      const nid=id||uid('i');save('items',nid,n);closeSheet();snd('chime');
+      if(opt.onSaved)opt.onSaved(nid,n);else toast(id?'Saved.':'Added.')};
   });
 }
 
@@ -1074,11 +1201,11 @@ function openType(editId,back){
     const paint=()=>sheet.querySelectorAll('#t-col [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===color));
     $('#t-col').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;color=b.dataset.c;$('#t-custom').value=color;paint()};
     $('#t-custom').oninput=e=>{color=e.target.value;paint()};
-    sheet.querySelectorAll('.tlist [data-type]').forEach(b=>b.onclick=()=>openType(b.dataset.type));
-    $('#t-cancel').onclick=()=>back?back():editId?openType():closeSheet();
-    if(editId)$('#t-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.types[editId];remove('types',editId);openType();toast('Type deleted. Its items keep going, uncolored.',()=>save('types',editId,old))};
+    sheet.querySelectorAll('.tlist [data-type]').forEach(b=>b.onclick=()=>openType(b.dataset.type,back&&(()=>openType(null,back))));
+    $('#t-cancel').onclick=()=>{snd('back');back?back():editId?openType():closeSheet()};
+    if(editId)$('#t-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.types[editId];remove('types',editId);back?back():openType();toast('Type deleted. Its items keep going, uncolored.',()=>save('types',editId,old))};
     $('#fType').onsubmit=e=>{e.preventDefault();const name=$('#t-name').value.trim();if(!name){$('#t-name').focus();return}
-      save('types',editId||uid('t'),{name,color:hex(color)||TCOL[0],created:t.created||Date.now()});snd('chime');toast(editId?'Type saved.':`Added “${name}”.`);back?back():openType()};
+      const tid=editId||uid('t');save('types',tid,{name,color:hex(color)||TCOL[0],created:t.created||Date.now()});snd('chime');toast(editId?'Type saved.':`Added “${name}”.`);back?back(editId?null:tid):openType()};
   });
 }
 
