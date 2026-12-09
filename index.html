@@ -193,6 +193,7 @@ textarea.in{min-height:80px;resize:vertical}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
 .bgs button{aspect-ratio:3/4;border-radius:14px;border:2px solid rgba(255,255,255,.9);background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;padding:4px;font-size:.8rem;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bgs button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.bgrow{margin-top:8px;gap:8px;flex-wrap:wrap}.bgrow .pill{flex:0 1 auto}.bgrow:has(.pill:not([hidden]))+.note{margin-top:4px}
 .tlist{display:grid;gap:8px;margin-bottom:14px}
 .tlist .tchip{justify-content:flex-start;width:100%}
 input[type=color]{width:52px;height:44px;border:0;padding:0;background:none}
@@ -236,7 +237,19 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .nsort button[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 55%,#fff),var(--c1) 55%,color-mix(in srgb,var(--c1) 80%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(0,40,90,.3)}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
 .ncard{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:4px;padding:20px 16px 14px;min-height:150px;color:var(--ink);transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .2s}
-.ngrid.enter .ncard{animation:npop .5s cubic-bezier(.3,1.4,.5,1) both}
+.ngrid.enter .nwrap{animation:npop .5s cubic-bezier(.3,1.4,.5,1) both}
+.nwrap{position:relative;display:flex;flex-direction:column}.nwrap>.ncard{flex:1}
+.nwrap.pinned>.ncard{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 2px color-mix(in srgb,var(--c1) 55%,transparent),0 10px 26px rgba(0,50,100,.22)}
+.npin{position:absolute;top:12px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;border:1px solid var(--edge);background:radial-gradient(ellipse 70% 45% at 50% 15%,rgba(255,255,255,.9),transparent 70%),var(--glass);color:var(--soft);opacity:.55;transition:opacity .2s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.npin svg,.npinb svg,.nsec svg{width:17px;height:17px;fill:currentColor}
+.npin svg,.npinb svg{transform:rotate(35deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.npin:hover{opacity:1}.npin:active,.npinb:active{transform:scale(.88)}
+.npin[aria-pressed=true],.npinb[aria-pressed=true]{opacity:1;color:#fff;border-color:rgba(255,255,255,.9);background:radial-gradient(ellipse 75% 45% at 50% 12%,rgba(255,255,255,.85),transparent 70%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 3px 10px color-mix(in srgb,var(--c1) 45%,transparent)}
+.npin[aria-pressed=true] svg,.npinb[aria-pressed=true] svg{transform:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.npinb{width:40px;padding:0;display:grid;place-items:center;flex:none}
+.nsec{display:flex;align-items:center;gap:6px;margin:14px 4px 8px;font-size:.95rem;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.nsec svg{color:var(--c1)}
+.nwrap>.ncard .nt{padding-right:34px}
 .ncard::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:radial-gradient(ellipse 60% 100% at 50% 0%,rgba(255,255,255,.8),transparent),linear-gradient(90deg,var(--c1),var(--c2))}
 .ncard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-110%);transition:transform .7s ease}
 .ncard:hover::after{transform:translateX(110%)}
@@ -380,9 +393,15 @@ const BGS={
 const BGBASE={sky:'#bbe8ff',meadow:'#a3deff',ocean:'#088bb3',lime:'#45bd58',aurora:'#064c6d',sunset:'#ff7c81',starlight:'#213376',blossom:'#fdd8f3',glacier:'#98d6f7',citrus:'#ffac25'};
 
 const S={items:{},types:{},notes:{},note:null,prefs:{...DEF},tab:'todo',sel:key(new Date()),week:weekOf(new Date())};
-let db=null,fs=null,auth=null,user=null,subs=[],synced=false,timer=0,undo=null,photo='',installEv=null;
+let db=null,fs=null,auth=null,user=null,subs=[],synced=false,timer=0,undo=null,photo='',installEv=null,photos={},ppCache=null;
 const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 try{const p=localStorage.getItem('aero-photo')||'';if(PHOTO_RE.test(p))photo=p}catch{}
+/* the photo preset in use is kept on the device too, so it shows at once on the next open */
+try{const c=JSON.parse(localStorage.getItem('aero-pp')||'null');if(c&&PHOTO_RE.test(String(c.data||'')))ppCache=c}catch{}
+try{if(!(window.AERO_FIREBASE&&window.AERO_FIREBASE.apiKey&&!/PASTE/i.test(window.AERO_FIREBASE.apiKey))){const l=JSON.parse(localStorage.getItem('aero-photos')||'{}');if(l&&typeof l==='object')photos=l}}catch{}
+function bgPhoto(){const a=String(S.prefs.bgAsset||'');if(a==='photo')return PHOTO_RE.test(photo)?photo:'';
+  if(a.startsWith('p:')){const id=a.slice(2),d=photos[id]?photos[id].data:ppCache&&ppCache.id===id?ppCache.data:'';return PHOTO_RE.test(d||'')?d:''}return ''}
+const photoList=()=>Object.entries(photos).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
 const tabs=['todo','goals','cal','notes'];
 try{const t=location.hash.slice(1);if(tabs.includes(t))S.tab=t}catch{}
 
@@ -417,20 +436,42 @@ async function start(u){
   const base=fs.collection('users').doc(u.uid);
   db={doc:p=>{const[c,id]=p.split('/');return base.collection(c).doc(id)},collection:c=>base.collection(c)};
   try{if(localStorage.getItem('aero-uid')!==u.uid){localStorage.setItem('aero-uid',u.uid);S.items={};S.types={};S.notes={};S.note=null;render()}}catch{}
-  status('Syncing…');
+  status('Syncing…');seenActive=false;
   clearTimeout(timer);timer=setTimeout(()=>{if(!synced)status('Offline: changes sync when you’re back online')},10000);
   await seed();
-  const ok=s=>{if(!s.metadata.fromCache){if(!synced){synced=true;clearTimeout(timer)}status('Synced')}else if(synced&&!navigator.onLine)status('Offline: changes sync when you’re back online')};
-  const fail=e=>{clearTimeout(timer);console.error(e);status('Sync stopped. Reopen the app.')};
+  listen();
+}
+/* All live listeners. On a phone the app is frozen in the background and its connection can die without an error,
+   so coming back to the app rebuilds the connection and the listeners (resync). */
+let lastServer=0,fails=0,hidAt=0,rsBusy=false,rsT=0,offT=0;
+function listen(){
+  subs.forEach(f=>f());subs=[];if(!db)return;
+  const ok=s=>{if(!s.metadata.fromCache){lastServer=Date.now();fails=0;clearTimeout(offT);if(!synced){synced=true;clearTimeout(timer)}status('Synced')}else if(synced&&!navigator.onLine)status('Offline: changes sync when you’re back online')};
+  const fail=e=>{clearTimeout(timer);console.error(e);if(!user)return;if(++fails>4){status('Sync stopped. Reopen the app.');return}status('Reconnecting…');clearTimeout(rsT);rsT=setTimeout(listen,1500*fails)};
   const M={includeMetadataChanges:true};
   subs.push(db.collection('items').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.items=m;ok(s);cache();render()},fail));
-  subs.push(db.collection('notes').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.notes=m;ok(s);cache();render()},fail));
+  subs.push(db.collection('notes').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.notes=m;ok(s);cache();
+    /* the open note was changed on another device: show the new text, unless there are unsaved edits here */
+    const ed=$('#ned'),r=NE&&m[NE.id];
+    if(ed&&r&&!NE.dirty&&S.note===NE.id&&(r.edited||0)>(NE.edited||0)){const y=scrollY;ed.remove();NE=null;render();scrollTo(0,y);return}
+    render()},fail));
   subs.push(db.collection('types').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.types=m;ok(s);cache();render()},fail));
-  subs.push(db.doc('prefs/main').onSnapshot(s=>{if(s.exists){S.prefs={...DEF,...s.data()};applyPrefs();cache();render()}},fail));
-  seenActive=false;subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
+  subs.push(db.doc('prefs/main').onSnapshot(s=>{if(s.exists){S.prefs={...DEF,...s.data()};applyPrefs();cache();render();bgGrid()}},fail));
+  subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
   subs.push(db.doc('prefs/fired').onSnapshot(onFired,()=>{}));
-  subs.push(db.doc('prefs/photo').onSnapshot(s=>{const d=s.exists?String(s.data().data||''):'';photo=PHOTO_RE.test(d)?d:'';try{photo?localStorage.setItem('aero-photo',photo):localStorage.removeItem('aero-photo')}catch{}applyPrefs()},()=>{}));
+  subs.push(db.doc('prefs/photo').onSnapshot(s=>{const d=s.exists?String(s.data().data||''):'';photo=PHOTO_RE.test(d)?d:'';try{photo?localStorage.setItem('aero-photo',photo):localStorage.removeItem('aero-photo')}catch{}applyPrefs();bgGrid()},()=>{}));
+  subs.push(db.collection('photos').onSnapshot(s=>{const m={};s.docs.forEach(x=>{const d=x.data();if(d&&PHOTO_RE.test(String(d.data||'')))m[x.id]={data:d.data,at:d.at||0}});photos=m;applyPrefs();bgGrid()},()=>{}));
 }
+async function resync(){
+  if(!fs||!db||!user||document.hidden||rsBusy)return;rsBusy=true;
+  const t0=Date.now();status('Syncing…');
+  try{await fs.disableNetwork();await fs.enableNetwork()}catch(e){console.error(e)}
+  fails=0;listen();rsBusy=false;
+  clearTimeout(offT);offT=setTimeout(()=>{if(lastServer<t0)status(navigator.onLine?'Reconnecting…':'Offline: changes sync when you’re back online')},10000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>1500)resync();hidAt=0});
+addEventListener('pageshow',e=>{if(e.persisted)resync()});
+addEventListener('online',()=>resync());
 /* first sign-in: start the account with what was on this device, or the starter items */
 async function seed(){
   try{
@@ -460,10 +501,11 @@ function applyPrefs(){
   r.setProperty('--c1',hex(p.c1)||DEF.c1);r.setProperty('--c2',hex(p.c2)||DEF.c2);
   r.setProperty('--fs',Math.min(22,Math.max(13,+p.size||16))+'px');
   r.setProperty('--font',`"${FONTS[p.font]?p.font:DEF.font}"`);
-  const a=p.bgAsset&&PHOTO_RE.test(photo);
-  const img=a?`url("${photo}")`:`${bubbles},${(BGS[p.bg]||BGS.sky)[1]}`;$('#bg').style.backgroundImage=img;
+  const ph=bgPhoto(),a=!!ph;
+  if(a&&String(p.bgAsset).startsWith('p:')){const id=String(p.bgAsset).slice(2);if(!ppCache||ppCache.id!==id){ppCache={id,data:ph};try{localStorage.setItem('aero-pp',JSON.stringify(ppCache))}catch{}}}
+  const img=a?`url("${ph}")`:`${bubbles},${(BGS[p.bg]||BGS.sky)[1]}`;$('#bg').style.backgroundImage=img;
   /* the same wallpaper on the page itself: iOS 26 home-screen apps don't draw fixed layers in the strip at the bottom of the screen */
-  const hs=document.documentElement.style;hs.backgroundImage=img;hs.backgroundRepeat='no-repeat';photoDim=null;if(a){const im=new Image();im.onload=()=>{photoDim=[im.naturalWidth,im.naturalHeight];para()};im.src=photo}
+  const hs=document.documentElement.style;hs.backgroundImage=img;hs.backgroundRepeat='no-repeat';photoDim=null;if(a){const im=new Image();im.onload=()=>{photoDim=[im.naturalWidth,im.naturalHeight];para()};im.src=ph}
   document.documentElement.style.backgroundColor=a?'#5a7a90':(BGBASE[p.bg]||BGBASE.sky);para();
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=hex(p.c1)||DEF.c1;
 }
@@ -703,15 +745,17 @@ function viewNotes(){
   S.note=null;NE=null;
   const so=NSORT[S.prefs.noteSort]?S.prefs.noteSort:'new',anim=S.nAnim;S.nAnim=0;
   const ns=Object.entries(S.notes).map(([id,v])=>({...v,id})).sort(so==='edit'?(a,b)=>(b.edited||0)-(a.edited||0):so==='old'?(a,b)=>(a.created||0)-(b.created||0):(a,b)=>(b.created||0)-(a.created||0));
+  const pins=ns.filter(n=>n.pin),rest=ns.filter(n=>!n.pin);let k=0;
+  const cards=l=>l.map(n=>`<div class="nwrap ${n.pin?'pinned':''}" style="animation-delay:${Math.min(k++,12)*45}ms"><button class="ncard glass" data-act="opennote" data-id="${esc(n.id)}"><b class="nt">${esc(n.title||'Untitled note')}</b><small class="nc">Created ${esc(fmtDate(n.created||Date.now()))}</small>${n.prev?`<span class="np">${esc(n.prev)}</span>`:''}<small class="ne">Edited ${esc(fmtAgo(n.edited||n.created||Date.now()))}</small></button><button type="button" class="npin" data-act="npin" data-id="${esc(n.id)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin':'Pin'} “${esc(n.title||'Untitled note')}”">${PIN_IC}</button></div>`).join('');
   const head=`<div class="calhead glass nhead"><h2>Notes</h2><div class="nsort" role="group" aria-label="Sort notes">${Object.entries(NSORT).map(([k,l])=>`<button type="button" data-act="nsort" data-s="${k}" aria-pressed="${so===k}">${l}</button>`).join('')}</div><button class="btn pri" data-act="newnote">+ New note</button></div>`;
-  return head+(ns.length?`<div class="ngrid ${anim?'enter':''}">${ns.map((n,i)=>`<button class="ncard glass" data-act="opennote" data-id="${esc(n.id)}" style="animation-delay:${Math.min(i,12)*45}ms"><b class="nt">${esc(n.title||'Untitled note')}</b><small class="nc">Created ${esc(fmtDate(n.created||Date.now()))}</small>${n.prev?`<span class="np">${esc(n.prev)}</span>`:''}<small class="ne">Edited ${esc(fmtAgo(n.edited||n.created||Date.now()))}</small></button>`).join('')}</div>`
+  return head+(ns.length?(pins.length?`<h3 class="nsec">${PIN_IC}Pinned</h3><div class="ngrid ${anim?'enter':''}">${cards(pins)}</div>${rest.length?'<h3 class="nsec">Other notes</h3>':''}`:'')+(rest.length?`<div class="ngrid ${anim?'enter':''}">${cards(rest)}</div>`:'')
     :`<section class="panel glass"><p class="empty">No notes yet. Tap <b>+ New note</b> to start one. Each day you write in a note, that day’s date goes above what you wrote.</p></section>`);
 }
 let NE=null,fmtOpen=false,nRange=null;
 function noteEditor(n){
   const sty=[['bold','B','Bold','font-weight:800'],['italic','I','Italic','font-style:italic;font-family:Georgia,serif'],['underline','U','Underline','text-decoration:underline'],['strikeThrough','S','Strikethrough','text-decoration:line-through']];
   return `<div class="ned" id="ned" data-id="${esc(S.note)}">
-<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill nmk" id="nmk" data-act="nmk" hidden></button><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
+<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill nmk" id="nmk" data-act="nmk" hidden></button><button type="button" class="pill npinb" id="npin" data-act="npin" data-id="${esc(S.note)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin note':'Pin note'}">${PIN_IC}</button><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
 <div class="ntools ${fmtOpen?'open':''}" id="ntools"><div>
 <div class="ntrow"><span class="nlab">Style</span>${sty.map(([c,l,a,st])=>`<button type="button" class="ntb" data-cmd="${c}" aria-label="${a}" aria-pressed="false"><span style="${st}">${l}</span></button>`).join('')}<button type="button" class="ntb" data-cmd="removeFormat">Clear</button></div>
 <div class="ntrow"><span class="nlab">Size</span>${FSZ.map(([v,l,em])=>`<button type="button" class="ntb" data-size="${v}" aria-label="${l} text"><span style="font-size:${em}">A</span></button>`).join('')}</div>
@@ -741,7 +785,7 @@ function unHighlight(body,ex){
 function caretEnd(el){el.focus({preventScroll:true});const r=document.createRange();const last=el.lastElementChild;if(last&&!last.classList.contains('nd')){r.selectNodeContents(last);r.collapse(false)}else{r.selectNodeContents(el);r.collapse(false)}const s=getSelection();s.removeAllRanges();s.addRange(r);nRange=r.cloneRange()}
 function bindEditor(){
   const body=$('#nbody'),tin=$('#ntin'),id=S.note,n=S.notes[id];if(!body||!n)return;
-  NE={id,dirty:false,t:0};nRange=null;
+  NE={id,dirty:false,t:0,edited:n.edited||0};nRange=null;
   try{document.execCommand('styleWithCSS',false,true);document.execCommand('defaultParagraphSeparator',false,'p')}catch{}
   /* first time writing in this note today: a line, then today's date, then room to write */
   const tk=key(new Date());
@@ -821,7 +865,7 @@ function dirtyNote(){if(!NE)return;NE.dirty=true;const s=$('#nsave');if(s){s.tex
 function flushNote(){
   if(!NE||!NE.dirty)return;clearTimeout(NE.t);NE.dirty=false;
   const body=$('#nbody'),tin=$('#ntin'),ed=$('#ned');if(!body||!ed||ed.dataset.id!==NE.id)return;
-  const o=noteOut(body);saveNote(NE.id,{...(S.notes[NE.id]||{created:Date.now()}),title:tin.value.trim().slice(0,120),html:o.html,last:o.last,prev:o.prev,edited:Date.now()});
+  const o=noteOut(body),now=Date.now();NE.edited=now;saveNote(NE.id,{...(S.notes[NE.id]||{created:now}),title:tin.value.trim().slice(0,120),html:o.html,last:o.last,prev:o.prev,edited:now});
   const s=$('#nsave');if(s){s.textContent='Saved';s.className='nsave';void s.offsetWidth;s.className='nsave ok'}
 }
 function closeNote(quiet){
@@ -881,6 +925,7 @@ document.addEventListener('click',e=>{
   else if(a==='today'){snd('tab');S.week=weekOf(new Date());S.sel=key(new Date());render()}
   else if(a==='copy')openCopy();
   else if(a==='newnote')newNote(b);
+  else if(a==='npin'){pinNote(b.dataset.id)}
   else if(a==='opennote'){flushNote();S.note=b.dataset.id;snd('page');render();scrollTo(0,0)}
   else if(a==='closenote')closeNote();
   else if(a==='delnote')delNote();
@@ -1120,6 +1165,10 @@ function closeSheet(){scrim.hidden=true;sheet.innerHTML=''}
 scrim.addEventListener('click',e=>{if(e.target===scrim)closeSheet()});
 const typeChips=(sel)=>`<button type="button" class="tchip" data-type="" aria-pressed="${!sel}" style="--tc:var(--c1)"><i></i>None</button>`+Object.entries(S.types).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name))).map(([id,t])=>`<button type="button" class="tchip" data-type="${esc(id)}" aria-pressed="${sel===id}" style="--tc:${hex(t.color)||'var(--c1)'}"><i></i>${esc(t.name)}</button>`).join('');
 
+const PIN_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h5.97v7l1 1 1-1v-7H19v-2a3 3 0 0 1-3-3z"/></svg>';
+function pinNote(id){const n=S.notes[id];if(!n)return;const on=!n.pin;flushNote();saveNote(id,{...S.notes[id],pin:on?Date.now():0});snd(on?'soft':'back');S.nAnim=0;
+  const ed=$('#ned');if(ed){const b=$('#npin');if(b){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Unpin note':'Pin note')}}else render();
+  toast(on?'Pinned to the top of Notes.':'Unpinned.')}
 const NOTE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>';
 const stepRow=s=>`<li class="srow" data-s="${esc(s.id)}"><button type="button" class="chk sm" aria-pressed="${!!s.done}" aria-label="Step done" style="--tc:var(--c2)"></button><input class="in sin" value="${esc(s.t)}" maxlength="140" placeholder="A step, e.g. Pick a CPU" enterkeyhint="next" aria-label="Step"><button type="button" class="sx" aria-label="Remove step">×</button></li>`;
 const readSteps=()=>[...sheet.querySelectorAll('#f-steps .srow')].map(li=>({id:li.dataset.s,t:li.querySelector('.sin').value.trim().slice(0,140),done:li.querySelector('.chk').getAttribute('aria-pressed')==='true'})).filter(s=>s.t);
@@ -1235,6 +1284,26 @@ function openCopy(){
   });
 }
 
+function bgTiles(){const p=S.prefs,cur=p.bgAsset==='photo'&&PHOTO_RE.test(photo);
+  return Object.entries(BGS).map(([k,[n,g]])=>`<button type="button" data-b="${k}" aria-pressed="${!p.bgAsset&&p.bg===k}" style="background-image:${bubbles},${g}">${n}</button>`).join('')
+    +photoList().map(([id,v],i)=>`<button type="button" class="mine" data-p="${esc(id)}" aria-label="My photo ${i+1}" aria-pressed="${p.bgAsset==='p:'+id}" style="background-image:url('${v.data}')"></button>`).join('')
+    +`<button type="button" id="s-photo" aria-pressed="${cur}" style="${cur?`background-image:url('${photo}')`:'background:var(--glass);color:var(--ink);text-shadow:none'}">${cur?'New photo':'+ Photo'}</button>`}
+const savedAs=d=>photoList().find(([,v])=>v.data===d);
+/* redraw the Background part of Settings, if it is open */
+function bgGrid(){const g=$('#s-bg');if(!g)return;g.innerHTML=bgTiles();const a=String(S.prefs.bgAsset||'');
+  $('#s-psave').hidden=!(a==='photo'&&PHOTO_RE.test(photo)&&!savedAs(photo));$('#s-pdel').hidden=!(a.startsWith('p:')&&photos[a.slice(2)])}
+function keepPhotos(){if(!db)try{localStorage.setItem('aero-photos',JSON.stringify(photos))}catch{toast('This device is out of room for more photos.')}}
+function savePhotoPreset(){
+  if(!PHOTO_RE.test(photo))return;if(savedAs(photo)){toast('That photo is already saved.');return}
+  if(photoList().length>=8){toast('You can keep up to 8 photo presets. Remove one first.');return}
+  const id=uid('p'),v={data:photo,at:Date.now()};photos={...photos,[id]:v};keepPhotos();
+  if(db)write('photos/'+id,()=>db.doc('photos/'+id).set(v));
+  setPrefs({bgAsset:'p:'+id},1);bgGrid();snd('chime');toast('Photo saved as a preset.')}
+function dropPhotoPreset(){
+  const a=String(S.prefs.bgAsset||'');if(!a.startsWith('p:'))return;const id=a.slice(2),v=photos[id];if(!v)return;
+  const m={...photos};delete m[id];photos=m;keepPhotos();if(db)write('photos/'+id,()=>db.doc('photos/'+id).delete());
+  setPrefs({bgAsset:''},1);bgGrid();snd('del');
+  toast('Photo preset removed.',()=>{photos={...photos,[id]:v};keepPhotos();if(db)write('photos/'+id,()=>db.doc('photos/'+id).set(v));setPrefs({bgAsset:a},1);bgGrid()})}
 const userThemes=()=>(Array.isArray(S.prefs.userThemes)?S.prefs.userThemes:[]).filter(t=>t&&hex(t.c1)&&hex(t.c2));
 function themeSw(fresh){const p=S.prefs;
   return Object.entries(THEMES).map(([k,[a,b,n]])=>`<button type="button" data-t="${k}" aria-label="${n}" aria-pressed="${p.theme===k}" style="background:linear-gradient(135deg,${a} 45%,${b} 55%)"></button>`).join('')
@@ -1244,7 +1313,7 @@ function openSettings(){
   openSheet(`<h2>Settings</h2>
   <div class="f"><span class="lab">Color Theme</span><div class="sw" id="s-theme">${themeSw()}</div>
   <div class="row" style="align-items:center;margin-top:6px"><label style="flex:0 1 auto">Custom</label><input type="color" id="s-c1" value="${hex(p.c1)||DEF.c1}" aria-label="Main color"><input type="color" id="s-c2" value="${hex(p.c2)||DEF.c2}" aria-label="Second color"><button type="button" class="pill" id="s-tsave" style="flex:0 1 auto">Save as preset</button><button type="button" class="pill ndel" id="s-tdel" style="flex:0 1 auto" ${String(p.theme).startsWith('u:')?'':'hidden'}>Remove preset</button></div></div>
-  <div class="f"><span class="lab">Background</span><div class="bgs" id="s-bg">${Object.entries(BGS).map(([k,[n,g]])=>`<button type="button" data-b="${k}" aria-pressed="${!p.bgAsset&&p.bg===k}" style="background-image:${bubbles},${g}">${n}</button>`).join('')}<button type="button" id="s-photo" aria-pressed="${!!(p.bgAsset&&photo)}" style="${p.bgAsset&&PHOTO_RE.test(photo)?`background-image:url('${photo}')`:'background:var(--glass);color:var(--ink);text-shadow:none'}">${p.bgAsset&&photo?'New photo':'+ Photo'}</button></div><p class="note" id="s-pnote">Pick a wallpaper from your phone or PC.</p></div>
+  <div class="f"><span class="lab">Background</span><div class="bgs" id="s-bg">${bgTiles()}</div><div class="row bgrow"><button type="button" class="pill" id="s-psave" hidden>Save photo as preset</button><button type="button" class="pill ndel" id="s-pdel" hidden>Remove photo preset</button></div><p class="note" id="s-pnote">Pick a wallpaper from your phone or PC. Save a photo as a preset to switch back to it any time.</p></div>
   <div class="f"><label for="s-size">Text size: <span id="s-sv">${p.size}</span>px</label><input type="range" id="s-size" min="13" max="22" step="1" value="${p.size}"></div>
   <div class="f"><span class="lab">Font</span><div class="seg" id="s-font">${Object.entries(FONTS).map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${p.font===f}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div>
   <div class="f"><span class="lab">Sounds</span><div class="seg" id="s-snd"><button type="button" data-s="1" aria-pressed="${p.sound!==false}">On</button><button type="button" data-s="0" aria-pressed="${p.sound===false}">Off</button></div></div>
@@ -1266,7 +1335,10 @@ function openSettings(){
     $('#s-tdel').onclick=()=>{const t=String(S.prefs.theme);if(!t.startsWith('u:'))return;const list=userThemes(),gone=list.find(x=>'u:'+x.id===t);
       setPrefs({userThemes:list.filter(x=>'u:'+x.id!==t),theme:'custom'},1);$('#s-theme').innerHTML=themeSw();mineOn();snd('del');
       if(gone)toast('Preset removed.',()=>{setPrefs({userThemes:[...userThemes(),gone],theme:t},1);if(!scrim.hidden&&$('#s-theme')){$('#s-theme').innerHTML=themeSw();mineOn()}})};
-    $('#s-bg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-photo'){$('#photo').click();return}setPrefs({bg:b.dataset.b,bgAsset:''},1);press('#s-bg [data-b]','b',b.dataset.b);$('#s-photo').setAttribute('aria-pressed','false')};
+    $('#s-bg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-photo'){$('#photo').click();return}
+      if(b.dataset.p){if(!photos[b.dataset.p])return;snd('soft');setPrefs({bgAsset:'p:'+b.dataset.p},1);bgGrid();return}
+      setPrefs({bg:b.dataset.b,bgAsset:''},1);bgGrid()};
+    $('#s-psave').onclick=savePhotoPreset;$('#s-pdel').onclick=dropPhotoPreset;bgGrid();
     $('#s-size').oninput=e=>{$('#s-sv').textContent=e.target.value;setPrefs({size:+e.target.value})};
     $('#s-font').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;setPrefs({font:b.dataset.f},1);press('#s-font button','f',b.dataset.f)};
     $('#s-rem').onclick=async()=>{const r=await askNotify();$('#s-remnote').textContent=remNote(r);notify('Aero Planner','This is what a reminder looks like.','test')};
@@ -1291,7 +1363,7 @@ $('#photo').addEventListener('change',async e=>{
     if(!PHOTO_RE.test(data)||data.length>=900000)throw 0;
     photo=data;try{localStorage.setItem('aero-photo',photo)}catch{}
     if(db)await write('prefs/photo',()=>db.doc('prefs/photo').set({data}));
-    setPrefs({bgAsset:'photo'},1);toast('Background set.');if(!scrim.hidden)openSettings();
+    setPrefs({bgAsset:'photo'},1);bgGrid();toast(savedAs(photo)?'Background set.':'Background set. Tap “Save photo as preset” to keep it.');
   }catch{toast('That photo could not be used.')}
 });
 
