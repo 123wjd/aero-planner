@@ -360,6 +360,19 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .nbody img.nimg:not([src]){min-height:120px;animation:npulse 1.2s ease-in-out infinite alternate}
 @keyframes npulse{to{opacity:.5}}
 .nbody img.nimg.busy{opacity:.55}
+.nbody img.nimg{-webkit-touch-callout:none;cursor:pointer}
+.npage{position:relative}
+.nifr{position:absolute;z-index:3;pointer-events:none;border:2px solid var(--c1);border-radius:15px;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px color-mix(in srgb,var(--c1) 45%,transparent);animation:nifr .22s ease-out}
+@keyframes nifr{from{opacity:0;transform:scale(.98)}}
+.nifr .ih{position:absolute;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;border-radius:99px;border:1.5px solid rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),var(--c1);box-shadow:0 3px 10px rgba(0,40,90,.35);transition:transform .15s}
+.nifr .ih::before{content:'';position:absolute;inset:-14px}
+.nifr .ih::after{content:'';position:absolute;inset:0;margin:auto;border-radius:2px;background:rgba(255,255,255,.9)}
+.nifr .ih[data-h=r]{right:-9px;top:50%;width:16px;height:46px;margin-top:-23px;cursor:ew-resize}.nifr .ih[data-h=r]::after{width:3px;height:18px}
+.nifr .ih[data-h=b]{bottom:-9px;left:50%;width:46px;height:16px;margin-left:-23px;cursor:ns-resize}.nifr .ih[data-h=b]::after{width:18px;height:3px}
+.nifr .ih.arm{transform:scale(1.25)}
+.nifr.live .ih.act{transform:scale(1.35)}
+.nifr .isz{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff;background:rgba(0,40,80,.55);opacity:0;transition:opacity .15s}
+.nifr.live .isz{opacity:1}
 @keyframes nflash{0%,30%{background:color-mix(in srgb,var(--c2) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--c2) 35%,transparent)}}
 @media(max-width:600px){.nmk svg{display:none}.nmk{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
@@ -1098,6 +1111,46 @@ function pasteText(t){
   const s2=getSelection();if(s2.rangeCount){const a=s2.anchorNode&&(s2.anchorNode.nodeType===1?s2.anchorNode:s2.anchorNode.parentElement).closest('a');if(a&&s2.anchorNode.nodeType===3&&s2.anchorOffset===s2.anchorNode.length&&!a.nextSibling){a.after(document.createTextNode('\u200b'));const rr=document.createRange();rr.setStart(a.nextSibling,1);s2.removeAllRanges();s2.addRange(rr)}}
 }
 $('#nimgf').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';const b=$('#nbody');if(f.length&&b)addImages(f,b)});
+/* ---------- picture resize: handles on the right and bottom; the width/height attributes keep the ratio ---------- */
+let IR=null,IFR=null,ires=null,ihold=null;
+function frImg(img){
+  if(IFR&&!IFR.isConnected)IFR=null;
+  if(!img||!img.isConnected||!img.closest('#nbody')){IR=null;if(IFR)IFR.remove();IFR=null;return}
+  const pg=img.closest('.npage');if(!pg)return;IR=img;
+  if(!IFR||IFR.parentNode!==pg){if(IFR)IFR.remove();IFR=document.createElement('div');IFR.className='nifr';IFR.innerHTML='<span class="ih" data-h="r" aria-hidden="true"></span><span class="ih" data-h="b" aria-hidden="true"></span><span class="isz"></span>';pg.appendChild(IFR)}
+  placeFr()}
+function placeFr(){if(!IR||!IFR)return;if(!IR.isConnected||!IFR.isConnected){frImg(null);return}
+  /* the page can be scaled by a transform, so work in its own (unscaled) pixels */
+  const pg=IFR.parentNode,r=IR.getBoundingClientRect(),p=pg.getBoundingClientRect(),k=(p.width/pg.offsetWidth)||1;
+  Object.assign(IFR.style,{left:((r.left-p.left)/k-pg.clientLeft-2)+'px',top:((r.top-p.top)/k-pg.clientTop-2)+'px',width:(r.width/k+4)+'px',height:(r.height/k+4)+'px'})}
+const frK=()=>IR&&IR.offsetWidth?(IR.getBoundingClientRect().width/IR.offsetWidth)||1:1;
+const imgAR=img=>{const w=+img.getAttribute('width')||img.naturalWidth||1,h=+img.getAttribute('height')||img.naturalHeight||1;return h/w};
+function startRes(h,e){if(!IR)return;const body=$('#nbody'),cs=getComputedStyle(body),max=Math.max(60,body.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));
+  const w=IR.offsetWidth;ires={h:h.dataset.h,el:h,x:e.clientX,y:e.clientY,w,k:frK(),ar:imgAR(IR),max,pid:e.pointerId,touch:e.pointerType!=='mouse',moved:false};
+  IFR.classList.add('live');h.classList.add('act');try{h.setPointerCapture(e.pointerId)}catch{}snd('pick');sizeLbl()}
+function sizeLbl(){const z=IFR&&IFR.querySelector('.isz');if(z&&IR)z.textContent=IR.offsetWidth+' × '+IR.offsetHeight}
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('.nifr .ih');
+  if(!h){if(IR&&!(e.target.closest&&e.target.closest('img.nimg')))frImg(null);return}
+  if(e.button>0||!IR)return;e.preventDefault();e.stopPropagation();
+  if(e.pointerType==='mouse'){startRes(h,e);return}
+  /* touch: press and hold the handle first (a swipe still scrolls), like moving a calendar event */
+  if(ihold)clearTimeout(ihold.t);h.classList.add('arm');
+  ihold={h,x:e.clientX,y:e.clientY,pid:e.pointerId,t:setTimeout(()=>{const o=ihold;ihold=null;o.h.classList.remove('arm');if(!IR||!o.h.isConnected)return;try{navigator.vibrate&&navigator.vibrate(15)}catch{}startRes(o.h,{clientX:o.x,clientY:o.y,pointerId:o.pid,pointerType:'touch'})},HOLD_MS)}},true);
+document.addEventListener('touchmove',e=>{if(ires&&ires.touch)e.preventDefault()},{passive:false});
+document.addEventListener('pointermove',e=>{
+  if(ihold&&e.pointerId===ihold.pid){if(Math.hypot(e.clientX-ihold.x,e.clientY-ihold.y)>8){clearTimeout(ihold.t);ihold.h.classList.remove('arm');ihold=null}return}
+  if(!ires||e.pointerId!==ires.pid||!IR)return;e.preventDefault();
+  const d=(ires.h==='r'?e.clientX-ires.x:(e.clientY-ires.y)/ires.ar)/ires.k;
+  const nw=Math.round(Math.max(48,Math.min(ires.max,ires.w+d)));if(Math.abs(nw-ires.w)>1)ires.moved=true;
+  IR.setAttribute('width',nw);IR.setAttribute('height',Math.max(1,Math.round(nw*ires.ar)));placeFr();sizeLbl()});
+function endRes(e){
+  if(ihold&&e.pointerId===ihold.pid){clearTimeout(ihold.t);ihold.h.classList.remove('arm');ihold=null;return}
+  if(!ires||e.pointerId!==ires.pid)return;const r=ires;ires=null;
+  if(IFR){IFR.classList.remove('live');r.el.classList.remove('act')}
+  if(r.moved){snd('drop');dirtyNote()}}
+document.addEventListener('pointerup',endRes);document.addEventListener('pointercancel',endRes);
+addEventListener('resize',()=>placeFr());
 function caretEnd(el){el.focus({preventScroll:true});const r=document.createRange();const last=el.lastElementChild;if(last&&!last.classList.contains('nd')){r.selectNodeContents(last);r.collapse(false)}else{r.selectNodeContents(el);r.collapse(false)}const s=getSelection();s.removeAllRanges();s.addRange(r);nRange=r.cloneRange()}
 function bindEditor(){
   const body=$('#nbody'),tin=$('#ntin'),id=S.note,n=S.notes[id];if(!body||!n)return;
@@ -1124,6 +1177,11 @@ function bindEditor(){
   /* links open in a new tab when tapped (unless you're selecting text) */
   body.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!body.contains(a))return;e.preventDefault();if(!getSelection().isCollapsed)return;if(URL_OK.test(a.getAttribute('href')))window.open(a.href,'_blank','noopener')});
   hydrateImgs(body);
+  frImg(null);
+  body.addEventListener('click',e=>{const im=e.target.closest('img.nimg');if(im&&body.contains(im)){frImg(im);snd('fmt')}});
+  body.addEventListener('input',()=>{if(IR&&!ires)frImg(null)});
+  body.addEventListener('contextmenu',e=>{if(e.target.closest('img.nimg'))e.preventDefault()});
+  body.addEventListener('load',e=>{if(e.target===IR)placeFr()},true);
   const tools=$('#ntools'),mk=$('#nmk');
   /* tapping the to-do button must not drop the text selection */
   ['pointerdown','mousedown'].forEach(t=>mk.addEventListener(t,e=>e.preventDefault()));
@@ -1197,7 +1255,7 @@ function flushNote(){
 }
 function closeNote(quiet){
   if(!S.note)return;flushNote();const id=S.note,n=S.notes[id];NE=null;S.note=null;
-  if(n&&!String(n.title||'').trim()&&!String(n.prev||'').trim())dropNote(id);
+  if(n&&!String(n.title||'').trim()&&!String(n.prev||'').trim()&&!/<img\b/i.test(n.html||''))dropNote(id);
   if(!quiet){snd('back');S.nAnim=1;render()}
 }
 function newNote(btn){
