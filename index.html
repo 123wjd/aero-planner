@@ -354,6 +354,12 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 @keyframes nmkin{from{opacity:0;transform:scale(.5)}}
 .nbody .nlink{background:color-mix(in srgb,var(--c2) 16%,transparent);border-bottom:2px dotted color-mix(in srgb,var(--c2) 80%,#000);border-radius:3px}
 .nbody .nlink.flash{animation:nflash 1.8s ease-out}
+.ntb.wide{width:auto;padding:0 12px;gap:6px;display:inline-flex;align-items:center}.ntb.wide svg{width:18px;height:18px}
+.nbody a{color:var(--c1);text-decoration:underline;text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere}
+.nbody img.nimg{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:14px;border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,50,100,.18);background:color-mix(in srgb,var(--c1) 10%,rgba(255,255,255,.5));min-height:40px}
+.nbody img.nimg:not([src]){min-height:120px;animation:npulse 1.2s ease-in-out infinite alternate}
+@keyframes npulse{to{opacity:.5}}
+.nbody img.nimg.busy{opacity:.55}
 @keyframes nflash{0%,30%{background:color-mix(in srgb,var(--c2) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--c2) 35%,transparent)}}
 @media(max-width:600px){.nmk svg{display:none}.nmk{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
@@ -388,6 +394,7 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 <div class="scrim" id="scrim" hidden><div class="sheet glass" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast glass" id="toast" hidden><span id="toastMsg"></span><button class="pill" id="toastBtn">Undo</button></div>
 <input type="file" id="photo" accept="image/*" hidden>
+<input type="file" id="nimgf" accept="image/*" multiple hidden>
 
 <div class="gate" id="gate" hidden>
   <form class="glass gbox" id="gform" novalidate>
@@ -494,7 +501,7 @@ function armExp(){clearTimeout(expT);const x=expAt();if(!x||!user)return;const l
 async function forget(){
   clearTimeout(expT);try{localStorage.removeItem('aero-exp')}catch{}
   try{await auth.signOut()}catch{}
-  try{[CK,'aero-uid','aero-photo','aero-pp','aero-hist','aero-fired'].forEach(k=>localStorage.removeItem(k))}catch{}
+  try{[CK,'aero-uid','aero-photo','aero-pp','aero-hist','aero-fired','aero-imgx'].forEach(k=>localStorage.removeItem(k))}catch{}
   try{await fs.terminate();await fs.clearPersistence()}catch{}
   try{sessionStorage.setItem('aero-bye','1')}catch{}
   location.reload();
@@ -529,6 +536,7 @@ function listen(){
   subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
   subs.push(db.doc('prefs/fired').onSnapshot(onFired,()=>{}));
   subs.push(db.doc('prefs/photo').onSnapshot(s=>{const d=s.exists?String(s.data().data||''):'';photo=PHOTO_RE.test(d)?d:'';try{photo?localStorage.setItem('aero-photo',photo):localStorage.removeItem('aero-photo')}catch{}applyPrefs();bgGrid()},()=>{}));
+  subs.push(db.doc('prefs/imgs').onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};IMGX={...d};try{localStorage.setItem('aero-imgx',JSON.stringify(IMGX))}catch{}},()=>{}));
   subs.push(db.doc('prefs/hist').onSnapshot(s=>{if(!s.exists)return;HIST={...HIST,...s.data()};try{localStorage.setItem('aero-hist',JSON.stringify(HIST))}catch{}},()=>{}));
   subs.push(db.collection('photos').onSnapshot(s=>{const m={};s.docs.forEach(x=>{const d=x.data();if(d&&PHOTO_RE.test(String(d.data||'')))m[x.id]={data:d.data,at:d.at||0}});photos=m;applyPrefs();bgGrid()},()=>{}));
 }
@@ -912,11 +920,15 @@ function fmtAgo(ms){const d=Date.now()-ms;if(d<6e4)return'just now';if(d<36e5)re
 const FC=[['#0b2a40','Ink'],['#ef3e36','Red'],['#ff8a1f','Orange'],['#d9a300','Gold'],['#2bb24c','Green'],['#1e8bff','Blue'],['#8b5cf6','Purple'],['#ff4f9a','Pink']];
 const HC=[['#fff36b','Yellow'],['#b8f5a0','Green'],['#a8e4ff','Blue'],['#ffc2e2','Pink'],['#ffd7a0','Orange']];
 const FSZ=[['2','Small','.78em'],['3','Normal','1em'],['5','Large','1.3em'],['6','Huge','1.6em']];
-const NTAG=new Set(['B','STRONG','I','EM','U','S','STRIKE','SPAN','FONT','P','DIV','BR','HR']);
+const NTAG=new Set(['B','STRONG','I','EM','U','S','STRIKE','SPAN','FONT','P','DIV','BR','HR','A','IMG']);
+const URL_OK=/^https?:\/\/[^\s<>"']+$/i,IMG_ID=/^[\w-]{1,40}$/;
 const NSTY=['color','background-color','font-size','font-weight','font-style','text-decoration-line'];
 /* keep only the formatting the toolbar makes */
 function cleanTree(root){for(const n of [...root.childNodes]){if(n.nodeType===3)continue;if(n.nodeType!==1){n.remove();continue}cleanTree(n);
   if(!NTAG.has(n.tagName)){n.replaceWith(...n.childNodes);continue}
+  /* links: web addresses only; images: just a reference to a stored picture (the picture itself is not in the note) */
+  if(n.tagName==='A'){const h=n.getAttribute('href')||'';if(!URL_OK.test(h)){n.replaceWith(...n.childNodes);continue}for(const a of [...n.attributes])n.removeAttribute(a.name);n.setAttribute('href',h);n.setAttribute('target','_blank');n.setAttribute('rel','noopener noreferrer');continue}
+  if(n.tagName==='IMG'){const id=n.getAttribute('data-img')||'',w=n.getAttribute('width')||'',h=n.getAttribute('height')||'';if(!IMG_ID.test(id)){n.remove();continue}for(const a of [...n.attributes])n.removeAttribute(a.name);n.className='nimg';n.setAttribute('data-img',id);n.setAttribute('alt','');if(/^\d{1,5}$/.test(w)&&/^\d{1,5}$/.test(h)){n.setAttribute('width',w);n.setAttribute('height',h)}continue}
   const st=NSTY.map(k=>[k,n.style.getPropertyValue(k)]).filter(([,v])=>v&&!/url|expression|[\\<>]/i.test(v));
   const cls=String(n.getAttribute('class')||'').split(/\s+/),dd=n.getAttribute('data-d')||'',dl=n.getAttribute('data-l')||'',fc=n.getAttribute('color')||'',fz=n.getAttribute('size')||'';
   for(const a of [...n.attributes])n.removeAttribute(a.name);
@@ -931,7 +943,7 @@ function noteOut(body){
   const t=document.createElement('template');t.innerHTML=body.innerHTML;const c=t.content;cleanTree(c);
   const isMark=n=>n.nodeType===1&&(n.classList.contains('nd')||n.classList.contains('nsep'));
   const st=[...c.querySelectorAll('.nd')];
-  for(let i=st.length-1;i>=0;i--){const d=st[i];let n=d.nextSibling,txt='';while(n&&!isMark(n)){txt+=n.textContent;n=n.nextSibling}
+  for(let i=st.length-1;i>=0;i--){const d=st[i];let n=d.nextSibling,txt='';while(n&&!isMark(n)){txt+=n.textContent;if(n.nodeType===1&&(n.tagName==='IMG'||n.querySelector('img')))txt+='[img]';n=n.nextSibling}
     if(txt.trim())continue;let x=d.nextSibling;while(x&&x!==n){const y=x.nextSibling;x.remove();x=y}
     const pv=d.previousElementSibling;if(pv&&pv.classList.contains('nsep'))pv.remove();d.remove()}
   {const w=document.createTreeWalker(c,4);let x;while(x=w.nextNode())if(x.data.includes('​'))x.data=x.data.replace(/​/g,'')}
@@ -961,10 +973,11 @@ function noteEditor(n){
 <div class="ntrow"><span class="nlab">Style</span>${sty.map(([c,l,a,st])=>`<button type="button" class="ntb" data-cmd="${c}" aria-label="${a}" aria-pressed="false"><span style="${st}">${l}</span></button>`).join('')}<button type="button" class="ntb" data-cmd="removeFormat">Clear</button></div>
 <div class="ntrow"><span class="nlab">Size</span>${FSZ.map(([v,l,em])=>`<button type="button" class="ntb" data-size="${v}" aria-label="${l} text"><span style="font-size:${em}">A</span></button>`).join('')}</div>
 <div class="ntrow"><span class="nlab">Color</span>${FC.map(([c,l])=>`<button type="button" class="nsw" data-fc="${c}" style="background:${c}" aria-label="${l} text"></button>`).join('')}</div>
+<div class="ntrow"><span class="nlab">Insert</span><button type="button" class="ntb wide" data-imgadd="1" aria-label="Insert a picture">${IMG_IC}<span>Picture</span></button></div>
 <div class="ntrow"><span class="nlab">Highlight</span><button type="button" class="nsw none" data-hc="transparent" aria-label="No highlight"></button>${HC.map(([c,l])=>`<button type="button" class="nsw" data-hc="${c}" style="background:${c}" aria-label="${l} highlight"></button>`).join('')}</div>
 </div></div></div>
-<div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small></div>
-<div class="nbody" id="nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="true">${cleanHTML(n.html)}</div></div></div>`;
+<div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" spellcheck="false" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small></div>
+<div class="nbody" id="nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="false">${cleanHTML(n.html)}</div></div></div>`;
 }
 /* "No highlight": on a selection, paint a marker color (iPhone ignores "transparent") and then strip it;
    with just a cursor, step out of the highlighted run so new typing is plain */
@@ -1018,6 +1031,73 @@ function guardStamps(e,body){
     if(!post.toString().length&&isStamp(sib(b,'nextSibling')))e.preventDefault();
   }
 }
+/* ---------- pictures in notes ----------
+   Firebase's free plan has no file storage, so each picture is its own small Firestore record (users/{uid}/nimg/{id}),
+   shrunk to at most 1600px and ~350 KB. The note only holds <img data-img="id">. A tally (prefs/imgs) tracks sizes,
+   and pictures no note uses any more are deleted a day later. Free Firestore space is 1 GiB. */
+const IMG_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+const IMG={},IMG_MAX=350000,FREE_BYTES=1024**3;let IMGX={},imgRange=null;
+try{IMGX=JSON.parse(localStorage.getItem('aero-imgx')||'{}')||{}}catch{}
+function keepImgx(){try{localStorage.setItem('aero-imgx',JSON.stringify(IMGX))}catch{}if(db){const x={...IMGX};write('prefs/imgs',()=>db.doc('prefs/imgs').set(x))}}
+async function shrinkImage(f){
+  const bmp=await createImageBitmap(f);let out=null;
+  const webp=(()=>{const c=document.createElement('canvas');c.width=c.height=2;return c.toDataURL('image/webp').startsWith('data:image/webp')})();
+  for(const[px,q] of [[1600,.82],[1400,.76],[1200,.7],[1000,.64],[800,.58],[640,.5]]){
+    const k=Math.min(1,px/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+    const d=c.toDataURL(webp?'image/webp':'image/jpeg',q);out={data:d,w:c.width,h:c.height};if(d.length<=IMG_MAX)break;
+  }
+  try{bmp.close()}catch{}
+  if(!out||!PHOTO_RE.test(out.data)||out.data.length>900000)throw new Error('too big');
+  return out;
+}
+async function addImages(files,body){
+  const sel=getSelection();let r=sel.rangeCount&&body.contains(sel.anchorNode)?sel.getRangeAt(0).cloneRange():imgRange&&body.contains(imgRange.startContainer)?imgRange:null;imgRange=null;
+  if(files.length>6){toast('Add up to 6 pictures at a time.');files=files.slice(0,6)}
+  const noteId=NE&&NE.id;if(!noteId)return;let added=0,bytes=0;
+  for(const f of files){
+    let im;try{im=await shrinkImage(f)}catch{toast('That picture could not be added.');continue}
+    if(!$('#nbody')||!NE||NE.id!==noteId)return;
+    const id=uid('m');IMG[id]=im.data;bytes+=im.data.length;IMGX[id]=[im.data.length,noteId,Date.now()];
+    if(db)write('nimg/'+id,()=>db.doc('nimg/'+id).set({data:im.data,w:im.w,h:im.h,note:noteId,at:Date.now()}));
+    body.focus({preventScroll:true});const s2=getSelection();if(r){s2.removeAllRanges();s2.addRange(r)}else caretEnd(body);
+    document.execCommand('insertHTML',false,`<img class="nimg" data-img="${id}" alt="" width="${im.w}" height="${im.h}" src="${im.data}"><p><br></p>`);
+    r=s2.rangeCount?s2.getRangeAt(0).cloneRange():null;added++;
+  }
+  if(!added)return;keepImgx();dirtyNote();snd('mini');
+  toast(`${added===1?'Picture':added+' pictures'} added (${fmtBytes(bytes)}${added===1?'':' total'}).`);
+}
+const fmtBytes=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+/* fill in each picture's src: from memory, this device's offline copy, or the server */
+function hydrateImgs(root){
+  root.querySelectorAll('img.nimg[data-img]').forEach(async el=>{const id=el.dataset.img;
+    if(IMG[id]){el.src=IMG[id];return}if(!db)return;
+    let d=null;try{const s=await db.doc('nimg/'+id).get({source:'cache'});if(s.exists)d=s.data()}catch{}
+    if(!d)try{const s=await db.doc('nimg/'+id).get();if(s.exists)d=s.data()}catch{}
+    if(d&&PHOTO_RE.test(String(d.data||''))){IMG[id]=d.data;document.querySelectorAll(`img.nimg[data-img="${id}"]`).forEach(x=>x.src=d.data)}
+    else el.alt='Picture not found';
+  })}
+/* pictures no note points to any more: deleted once they're a day old (so Undo still works) */
+function gcImages(){
+  const used=new Set();Object.values(S.notes).forEach(n=>String(n.html||'').replace(/data-img="([\w-]+)"/g,(m,id)=>used.add(id)));
+  const ed=$('#nbody');if(ed)ed.querySelectorAll('img[data-img]').forEach(e=>used.add(e.dataset.img));
+  let ch=false;for(const[id,v] of Object.entries(IMGX)){if(used.has(id)||Date.now()-(+v[2]||0)<864e5)continue;delete IMGX[id];delete IMG[id];ch=true;if(db)write('nimg/'+id,()=>db.doc('nimg/'+id).delete())}
+  if(ch)keepImgx();
+}
+const imgUse=()=>Object.values(IMGX).reduce((a,v)=>[a[0]+1,a[1]+(+v[0]||0)],[0,0]);
+/* pasted text: web addresses become links */
+function pasteText(t){
+  t=String(t||'');const re=/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+  if(!re.test(t)){document.execCommand('insertText',false,t);return}
+  re.lastIndex=0;let h='',i=0,m;
+  const tx=x=>esc(x).replace(/\r?\n/g,'<br>');
+  while(m=re.exec(t)){let u=m[0];const trail=(u.match(/[.,!?;:)\]}'"]+$/)||[''])[0];if(trail&&!(trail.startsWith(')')&&u.includes('(')))u=u.slice(0,u.length-trail.length);
+    const href=/^www\./i.test(u)?'https://'+u:u;h+=tx(t.slice(i,m.index))+(URL_OK.test(href)?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:esc(u));i=m.index+u.length;re.lastIndex=i}
+  h+=tx(t.slice(i));document.execCommand('insertHTML',false,h);
+  /* typing right after a link shouldn't extend it */
+  const s2=getSelection();if(s2.rangeCount){const a=s2.anchorNode&&(s2.anchorNode.nodeType===1?s2.anchorNode:s2.anchorNode.parentElement).closest('a');if(a&&s2.anchorNode.nodeType===3&&s2.anchorOffset===s2.anchorNode.length&&!a.nextSibling){a.after(document.createTextNode('\u200b'));const rr=document.createRange();rr.setStart(a.nextSibling,1);s2.removeAllRanges();s2.addRange(rr)}}
+}
+$('#nimgf').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';const b=$('#nbody');if(f.length&&b)addImages(f,b)});
 function caretEnd(el){el.focus({preventScroll:true});const r=document.createRange();const last=el.lastElementChild;if(last&&!last.classList.contains('nd')){r.selectNodeContents(last);r.collapse(false)}else{r.selectNodeContents(el);r.collapse(false)}const s=getSelection();s.removeAllRanges();s.addRange(r);nRange=r.cloneRange()}
 function bindEditor(){
   const body=$('#nbody'),tin=$('#ntin'),id=S.note,n=S.notes[id];if(!body||!n)return;
@@ -1034,7 +1114,16 @@ function bindEditor(){
   body.addEventListener('input',dirtyNote);
   tin.addEventListener('input',dirtyNote);
   tin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();caretEnd(body)}});
-  body.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+  body.addEventListener('paste',e=>{e.preventDefault();const cd=e.clipboardData||window.clipboardData;if(!cd)return;
+    const files=[...(cd.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);
+    if(files.length){addImages(files,body);return}
+    pasteText(cd.getData('text/plain'))});
+  body.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file'))e.preventDefault()});
+  body.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].filter(x=>/^image\//.test(x.type));if(!f.length)return;e.preventDefault();
+    const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(r&&body.contains(r.startContainer)){const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}addImages(f,body)});
+  /* links open in a new tab when tapped (unless you're selecting text) */
+  body.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!body.contains(a))return;e.preventDefault();if(!getSelection().isCollapsed)return;if(URL_OK.test(a.getAttribute('href')))window.open(a.href,'_blank','noopener')});
+  hydrateImgs(body);
   const tools=$('#ntools'),mk=$('#nmk');
   /* tapping the to-do button must not drop the text selection */
   ['pointerdown','mousedown'].forEach(t=>mk.addEventListener(t,e=>e.preventDefault()));
@@ -1043,6 +1132,7 @@ function bindEditor(){
   tools.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     const sel=getSelection();if(!(sel.rangeCount&&body.contains(sel.anchorNode))){if(nRange&&body.contains(nRange.startContainer)){body.focus({preventScroll:true});sel.removeAllRanges();sel.addRange(nRange)}else caretEnd(body)}
     const ex=(c,v)=>{try{return document.execCommand(c,false,v)}catch{return false}};
+    if(b.dataset.imgadd){imgRange=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;const f=$('#nimgf');f.value='';f.click();return}
     if(b.dataset.cmd)ex(b.dataset.cmd,null);
     else if(b.dataset.size)ex('fontSize',b.dataset.size);
     else if(b.dataset.fc)ex('foreColor',b.dataset.fc);
@@ -1136,6 +1226,7 @@ function sweep(){
     if(it.kind==='life')save('items',id,{...it,acc:now});else{HIST[id]=[it.kind==='due'?it.date||'':'',key(new Date(it.doneAt)),it.type||'',it.kind==='due'?'d':'w',it.doneAt];hc=true;remove('items',id)}
   }
   if(hc)keepHist();
+  try{gcImages()}catch(e){console.error(e)}
 }
 function openAcc(){
   const a=list().filter(i=>i.kind==='life'&&i.done&&i.acc).sort((x,y)=>(y.doneAt||0)-(x.doneAt||0));
@@ -1560,6 +1651,7 @@ function openSettings(){
   <div class="f"><span class="lab">Color Theme</span><div class="sw" id="s-theme">${themeSw()}</div>
   <div class="row" style="align-items:center;margin-top:6px"><label style="flex:0 1 auto">Custom</label><input type="color" id="s-c1" value="${hex(p.c1)||DEF.c1}" aria-label="Main color"><input type="color" id="s-c2" value="${hex(p.c2)||DEF.c2}" aria-label="Second color"><button type="button" class="pill" id="s-tsave" style="flex:0 1 auto">Save as preset</button><button type="button" class="pill ndel" id="s-tdel" style="flex:0 1 auto" ${String(p.theme).startsWith('u:')?'':'hidden'}>Remove preset</button></div></div>
   <div class="f"><span class="lab">Background</span><div class="bgs" id="s-bg">${bgTiles()}</div><div class="row bgrow"><button type="button" class="pill" id="s-psave" hidden>Save photo as preset</button><button type="button" class="pill ndel" id="s-pdel" hidden>Remove photo preset</button></div><p class="note" id="s-pnote">Pick a wallpaper from your phone or PC. Save a photo as a preset to switch back to it any time.</p></div>
+  <div class="f"><span class="lab">Pictures in notes</span><p class="note" style="margin:0" id="s-imgs">${(()=>{const[n,b]=imgUse();return n?`${n} ${n===1?'picture':'pictures'}, ${fmtBytes(b)}. The free plan holds about 1 GB, so there’s room for roughly ${Math.max(0,Math.floor((FREE_BYTES-b)/Math.max(1,b/n))).toLocaleString()} more like these.`:'Paste or drop a picture into a note, or use Aa → Picture. Big pictures are shrunk automatically (to about 350 KB) so the free plan’s 1 GB goes a long way.'})()}</p></div>
   <div class="f"><label for="s-size">Text size: <span id="s-sv">${p.size}</span>px</label><input type="range" id="s-size" min="13" max="22" step="1" value="${p.size}"></div>
   <div class="f"><span class="lab">Font</span><div class="seg" id="s-font">${Object.entries(FONTS).map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${p.font===f}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div>
   <div class="f"><span class="lab">Sounds</span><div class="seg" id="s-snd"><button type="button" data-s="1" aria-pressed="${p.sound!==false}">On</button><button type="button" data-s="0" aria-pressed="${p.sound===false}">Off</button></div></div>
