@@ -301,6 +301,30 @@ input[type=range]{width:100%;accent-color:var(--c1);min-height:44px}
 .npin[aria-pressed=true],.npinb[aria-pressed=true]{opacity:1;color:#fff;border-color:rgba(255,255,255,.9);background:radial-gradient(ellipse 75% 45% at 50% 12%,rgba(255,255,255,.85),transparent 70%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 3px 10px color-mix(in srgb,var(--c1) 45%,transparent)}
 .npin[aria-pressed=true] svg,.npinb[aria-pressed=true] svg{transform:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .npinb{width:40px;padding:0;display:grid;place-items:center;flex:none}
+.nlockb{width:40px;padding:0;display:grid;place-items:center;flex:none}.nlockb svg{width:18px;height:18px}
+.nlockb[aria-pressed=true]{color:#fff;border-color:rgba(255,255,255,.9);background:radial-gradient(ellipse 75% 45% at 50% 12%,rgba(255,255,255,.85),transparent 70%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 3px 10px color-mix(in srgb,var(--c1) 45%,transparent)}
+.ntg{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700;line-height:1.5;background:color-mix(in srgb,var(--tc) 20%,var(--glass));border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);color:var(--ink);white-space:nowrap}
+.ntg::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tc);flex:none}
+.ntgs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.ntagrow{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ntgadd{border:1px dashed color-mix(in srgb,var(--c1) 55%,var(--edge));background:var(--glass);border-radius:999px;min-height:32px;padding:0 11px;font-size:.84rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.ntgadd svg,.ntagf svg{width:14px;height:14px}
+.ntagf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ntagf .tchip{min-height:36px;font-size:.88rem;padding:0 12px}
+.ntagf .cnt{opacity:.65;font-weight:500}
+.ntsel{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.nlk{display:inline-flex;vertical-align:-2px;margin-right:4px}.nlk svg{width:15px;height:15px}
+.np.locked{display:flex;align-items:center;gap:6px;font-style:italic;opacity:.7}.np.locked svg{width:15px;height:15px}
+.nlockp{text-align:center;padding:30px 18px 22px;max-width:440px;margin:0 auto}
+.nlk-ic{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.9);background:radial-gradient(ellipse 75% 45% at 50% 12%,rgba(255,255,255,.85),transparent 70%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 8px 22px color-mix(in srgb,var(--c1) 45%,transparent)}
+.nlk-ic svg{width:36px;height:36px}
+.nlockp h2{margin:4px 0 2px;overflow-wrap:anywhere;text-align:center;justify-content:center;width:100%}
+.pinf{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.pinin{text-align:center;font-size:1.4rem;letter-spacing:.35em;max-width:230px}
+.pinerr{color:#c0392b;min-height:1.3em;font-weight:600;margin:6px 0 0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.linkb{background:none;border:0;color:var(--c1);text-decoration:underline;font-weight:600;min-height:40px;padding:0 6px}
 .nsec{display:flex;align-items:center;gap:6px;margin:14px 4px 8px;font-size:.95rem;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .nsec svg{color:var(--c1)}
 .nwrap>.ncard .nt{padding-right:34px}
@@ -469,7 +493,7 @@ const BGS={
 /* the color each wallpaper has at the bottom of a phone screen: iOS fills any strip it won't draw with the page color */
 const BGBASE={sky:'#bbe8ff',meadow:'#a3deff',ocean:'#088bb3',lime:'#45bd58',aurora:'#064c6d',sunset:'#ff7c81',starlight:'#213376',blossom:'#fdd8f3',glacier:'#98d6f7',citrus:'#ffac25'};
 
-const S={items:{},types:{},notes:{},note:null,prefs:{...DEF},tab:'todo',sel:key(new Date()),week:weekOf(new Date())};
+const S={items:{},types:{},notes:{},ntags:{},note:null,prefs:{...DEF},tab:'todo',sel:key(new Date()),week:weekOf(new Date())};
 let db=null,fs=null,auth=null,user=null,subs=[],synced=false,timer=0,undo=null,photo='',installEv=null,photos={},ppCache=null;
 const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 try{const p=localStorage.getItem('aero-photo')||'';if(PHOTO_RE.test(p))photo=p}catch{}
@@ -484,8 +508,8 @@ try{const t=location.hash.slice(1);if(tabs.includes(t))S.tab=t}catch{}
 
 /* ---------- storage: synced db, with a local cache for fast start ---------- */
 const CK='aero-cache',LK='aero-local';
-const cache=()=>{try{localStorage.setItem(db?CK:LK,JSON.stringify({items:S.items,types:S.types,notes:S.notes,prefs:S.prefs}))}catch{}};
-try{const c=JSON.parse(localStorage.getItem(CK)||localStorage.getItem(LK)||'null');if(c){S.items=c.items||{};S.types=c.types||{};S.notes=c.notes||{};S.prefs={...DEF,...c.prefs}}}catch{}
+const cache=()=>{try{localStorage.setItem(db?CK:LK,JSON.stringify({items:S.items,types:S.types,notes:S.notes,ntags:S.ntags,prefs:S.prefs}))}catch{}};
+try{const c=JSON.parse(localStorage.getItem(CK)||localStorage.getItem(LK)||'null');if(c){S.items=c.items||{};S.types=c.types||{};S.notes=c.notes||{};S.ntags=c.ntags||{};S.prefs={...DEF,...c.prefs}}}catch{}
 const chains={};
 function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(e=>toast(e&&e.code==='quota_exceeded'?'Storage is full.':'Could not save. Check your connection.'));return chains[path]}
 function save(col,id,data){if(col==='prefs')S.prefs=data;else S[col][id]=data;cache();render();if(db)write(col+'/'+id,()=>db.doc(col+'/'+id).set(data))}
@@ -524,7 +548,7 @@ async function start(u){
   user=u;if(expAt()&&expAt()<=Date.now()){forget();return}$('#gate').hidden=true;armExp();
   const base=fs.collection('users').doc(u.uid);
   db={doc:p=>{const[c,id]=p.split('/');return base.collection(c).doc(id)},collection:c=>base.collection(c)};
-  try{if(localStorage.getItem('aero-uid')!==u.uid){localStorage.setItem('aero-uid',u.uid);S.items={};S.types={};S.notes={};S.note=null;render()}}catch{}
+  try{if(localStorage.getItem('aero-uid')!==u.uid){localStorage.setItem('aero-uid',u.uid);S.items={};S.types={};S.notes={};S.ntags={};S.note=null;render()}}catch{}
   status('Syncing…');seenActive=false;
   clearTimeout(timer);timer=setTimeout(()=>{if(!synced)status('Offline: changes sync when you’re back online')},10000);
   await seed();
@@ -544,6 +568,7 @@ function listen(){
     const ed=$('#ned'),r=NE&&m[NE.id];
     if(ed&&r&&!NE.dirty&&S.note===NE.id&&(r.edited||0)>(NE.edited||0)){const y=scrollY;ed.remove();NE=null;render();scrollTo(0,y);return}
     render()},fail));
+  subs.push(db.collection('ntags').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.ntags=m;cache();render()},fail));
   subs.push(db.collection('types').onSnapshot(M,s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data()});S.types=m;ok(s);cache();render()},fail));
   subs.push(db.doc('prefs/main').onSnapshot(s=>{if(s.exists){S.prefs={...DEF,...s.data()};applyPrefs();cache();render();bgGrid()}},fail));
   subs.push(db.doc('prefs/active').onSnapshot(onActive,()=>{}));
@@ -840,10 +865,10 @@ function render(){
   const keep=p?{wk:p.dataset.wk,x:p.scrollLeft}:null;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   {const tb=document.querySelector('.tabs'),sb=tb&&tb.querySelector('[aria-selected=true]');if(sb&&tb.scrollWidth>tb.clientWidth){const l=tb.scrollLeft+sb.getBoundingClientRect().left-tb.getBoundingClientRect().left-(tb.clientWidth-sb.offsetWidth)/2;if(Math.abs(tb.scrollLeft-l)>2)tb.scrollTo({left:l,behavior:'smooth'})}}
-  const ed=$('#ned'),keepEd=S.tab==='notes'&&S.note&&S.notes[S.note]&&ed&&ed.dataset.id===S.note;
+  const ed=$('#ned'),keepEd=S.tab==='notes'&&S.note&&S.notes[S.note]&&!lockedNow(S.note)&&ed&&ed.dataset.id===S.note;
   /* a half-typed new goal step survives a redraw */
   const gi=$('.gin'),gk=gi&&{id:gi.dataset.id,v:gi.value,f:document.activeElement===gi};
-  if(!keepEd){v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():S.tab==='cal'?viewCal():viewNotes();if(S.tab==='notes'&&S.note)bindEditor()}
+  if(!keepEd){v.innerHTML=S.tab==='todo'?viewTodo():S.tab==='goals'?viewGoals():S.tab==='cal'?viewCal():viewNotes();if(S.tab==='notes'&&S.note){if($('#nlockf'))bindLock();else bindEditor()}}
   {const g=$('.gin');if(g){if(gk&&gk.id===g.dataset.id)g.value=gk.v;if(S.stepFocus||(gk&&gk.f)){S.stepFocus=0;g.focus({preventScroll:true})}}}
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   if(S.tab==='cal'){bindPager(keep);widenSel()}
@@ -967,21 +992,25 @@ function noteOut(body){
 function saveNote(id,data){S.notes[id]=data;cache();if(db)write('notes/'+id,()=>db.doc('notes/'+id).set(data))}
 function dropNote(id){delete S.notes[id];cache();if(db)write('notes/'+id,()=>db.doc('notes/'+id).delete())}
 function viewNotes(){
-  if(S.note&&S.notes[S.note])return noteEditor(S.notes[S.note]);
+  if(S.note&&S.notes[S.note])return lockedNow(S.note)?lockView(S.notes[S.note]):noteEditor(S.notes[S.note]);
   S.note=null;NE=null;
   const so=NSORT[S.prefs.noteSort]?S.prefs.noteSort:'new',anim=S.nAnim;S.nAnim=0;
-  const ns=Object.entries(S.notes).map(([id,v])=>({...v,id})).sort(so==='edit'?(a,b)=>(b.edited||0)-(a.edited||0):so==='old'?(a,b)=>(a.created||0)-(b.created||0):(a,b)=>(b.created||0)-(a.created||0));
+  let ns=Object.entries(S.notes).map(([id,v])=>({...v,id})).sort(so==='edit'?(a,b)=>(b.edited||0)-(a.edited||0):so==='old'?(a,b)=>(a.created||0)-(b.created||0):(a,b)=>(b.created||0)-(a.created||0));
+  const tagIds=Object.keys(S.ntags).sort((a,b)=>String(S.ntags[a].name).localeCompare(String(S.ntags[b].name)));
+  const ft=S.prefs.noteTag&&S.ntags[S.prefs.noteTag]?S.prefs.noteTag:'',all=ns.length;
+  const tagBar=tagIds.length?`<div class="ntagf" role="group" aria-label="Show notes with a tag"><button type="button" class="tchip" data-act="ntagf" data-t="" aria-pressed="${!ft}" style="--tc:var(--c1)">All <span class="cnt">${all}</span></button>${tagIds.map(t=>`<button type="button" class="tchip" data-act="ntagf" data-t="${esc(t)}" aria-pressed="${ft===t}" style="--tc:${hex(S.ntags[t].color)||'var(--c1)'}"><i></i>${esc(S.ntags[t].name)} <span class="cnt">${ns.filter(n=>(n.tags||[]).includes(t)).length}</span></button>`).join('')}<button type="button" class="ntgadd" data-act="ntagman">${TAG_IC}Edit tags</button></div>`:'';
+  if(ft)ns=ns.filter(n=>(n.tags||[]).includes(ft));
   const pins=ns.filter(n=>n.pin),rest=ns.filter(n=>!n.pin);let k=0;
-  const cards=l=>l.map(n=>`<div class="nwrap ${n.pin?'pinned':''}" style="animation-delay:${Math.min(k++,12)*45}ms"><button class="ncard glass" data-act="opennote" data-id="${esc(n.id)}"><b class="nt">${esc(n.title||'Untitled note')}</b><small class="nc">Created ${esc(fmtDate(n.created||Date.now()))}</small>${n.prev?`<span class="np">${esc(n.prev)}</span>`:''}<small class="ne">Edited ${esc(fmtAgo(n.edited||n.created||Date.now()))}</small></button><button type="button" class="npin" data-act="npin" data-id="${esc(n.id)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin':'Pin'} “${esc(n.title||'Untitled note')}”">${PIN_IC}</button></div>`).join('');
+  const cards=l=>l.map(n=>`<div class="nwrap ${n.pin?'pinned':''}" style="animation-delay:${Math.min(k++,12)*45}ms"><button class="ncard glass" data-act="opennote" data-id="${esc(n.id)}"><b class="nt">${n.lock&&S.prefs.npin?`<span class="nlk">${LOCK_IC}</span>`:''}${esc(n.title||'Untitled note')}</b><small class="nc">Created ${esc(fmtDate(n.created||Date.now()))}</small>${ntagsOf(n).length?`<span class="ntgs">${ntagsOf(n).map(tagPill).join('')}</span>`:''}${n.lock&&S.prefs.npin?`<span class="np locked">Locked</span>`:n.prev?`<span class="np">${esc(n.prev)}</span>`:''}<small class="ne">Edited ${esc(fmtAgo(n.edited||n.created||Date.now()))}</small></button><button type="button" class="npin" data-act="npin" data-id="${esc(n.id)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin':'Pin'} “${esc(n.title||'Untitled note')}”">${PIN_IC}</button></div>`).join('');
   const head=`<div class="calhead glass nhead"><h2>Notes</h2><div class="nsort" role="group" aria-label="Sort notes">${Object.entries(NSORT).map(([k,l])=>`<button type="button" data-act="nsort" data-s="${k}" aria-pressed="${so===k}">${l}</button>`).join('')}</div><button class="btn pri" data-act="newnote">+ New note</button></div>`;
-  return head+(ns.length?(pins.length?`<h3 class="nsec">${PIN_IC}Pinned</h3><div class="ngrid ${anim?'enter':''}">${cards(pins)}</div>${rest.length?'<h3 class="nsec">Other notes</h3>':''}`:'')+(rest.length?`<div class="ngrid ${anim?'enter':''}">${cards(rest)}</div>`:'')
-    :`<section class="panel glass"><p class="empty">No notes yet. Tap <b>+ New note</b> to start one. Each day you write in a note, that day’s date goes above what you wrote.</p></section>`);
+  return head+tagBar+(ft&&!ns.length?`<section class="panel glass"><p class="empty">No notes with this tag yet. Open a note and tap <b>Add tag</b>.</p></section>`:'')+(ns.length?(pins.length?`<h3 class="nsec">${PIN_IC}Pinned</h3><div class="ngrid ${anim?'enter':''}">${cards(pins)}</div>${rest.length?'<h3 class="nsec">Other notes</h3>':''}`:'')+(rest.length?`<div class="ngrid ${anim?'enter':''}">${cards(rest)}</div>`:'')
+    :all?'':`<section class="panel glass"><p class="empty">No notes yet. Tap <b>+ New note</b> to start one. Each day you write in a note, that day’s date goes above what you wrote.</p></section>`);
 }
 let NE=null,fmtOpen=false,nRange=null;
 function noteEditor(n){
   const sty=[['bold','B','Bold','font-weight:800'],['italic','I','Italic','font-style:italic;font-family:Georgia,serif'],['underline','U','Underline','text-decoration:underline'],['strikeThrough','S','Strikethrough','text-decoration:line-through']];
   return `<div class="ned" id="ned" data-id="${esc(S.note)}">
-<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill nmk" id="nmk" data-act="nmk" hidden></button><button type="button" class="pill npinb" id="npin" data-act="npin" data-id="${esc(S.note)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin note':'Pin note'}">${PIN_IC}</button><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
+<div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button><span class="nsave" id="nsave" aria-live="polite"></span><button class="pill nmk" id="nmk" data-act="nmk" hidden></button><button type="button" class="pill npinb" id="npin" data-act="npin" data-id="${esc(S.note)}" aria-pressed="${!!n.pin}" aria-label="${n.pin?'Unpin note':'Pin note'}">${PIN_IC}</button><button type="button" class="pill nlockb" id="nlock" data-act="nlock" aria-pressed="${!!(n.lock&&S.prefs.npin)}" aria-label="${n.lock&&S.prefs.npin?'Unlock note':'Lock note with your PIN'}">${n.lock&&S.prefs.npin?LOCK_IC:UNLOCK_IC}</button><button class="pill" id="nfmtb" data-act="nfmt" aria-expanded="${fmtOpen}" aria-controls="ntools">Aa<span class="vh"> Format</span></button><button class="pill ndel" data-act="delnote">Delete</button></div>
 <div class="ntools ${fmtOpen?'open':''}" id="ntools"><div>
 <div class="ntrow"><span class="nlab">Style</span>${sty.map(([c,l,a,st])=>`<button type="button" class="ntb" data-cmd="${c}" aria-label="${a}" aria-pressed="false"><span style="${st}">${l}</span></button>`).join('')}<button type="button" class="ntb" data-cmd="removeFormat">Clear</button></div>
 <div class="ntrow"><span class="nlab">Size</span>${FSZ.map(([v,l,em])=>`<button type="button" class="ntb" data-size="${v}" aria-label="${l} text"><span style="font-size:${em}">A</span></button>`).join('')}</div>
@@ -989,7 +1018,7 @@ function noteEditor(n){
 <div class="ntrow"><span class="nlab">Insert</span><button type="button" class="ntb wide" data-imgadd="1" aria-label="Insert a picture">${IMG_IC}<span>Picture</span></button></div>
 <div class="ntrow"><span class="nlab">Highlight</span><button type="button" class="nsw none" data-hc="transparent" aria-label="No highlight"></button>${HC.map(([c,l])=>`<button type="button" class="nsw" data-hc="${c}" style="background:${c}" aria-label="${l} highlight"></button>`).join('')}</div>
 </div></div></div>
-<div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" spellcheck="false" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small></div>
+<div class="npage glass"><div class="ntitle"><input class="ntin" id="ntin" spellcheck="false" placeholder="Name this note" maxlength="120" value="${esc(n.title||'')}" aria-label="Note name"><small>Created ${esc(fmtLong(key(new Date(n.created||Date.now()))))}</small><div class="ntagrow" id="ntagrow">${noteTagRow(n)}</div></div>
 <div class="nbody" id="nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="false">${cleanHTML(n.html)}</div></div></div>`;
 }
 /* "No highlight": on a selection, paint a marker color (iPhone ignores "transparent") and then strip it;
@@ -1242,6 +1271,7 @@ function goNote(src){
   if(!src||!S.notes[src.n]){toast('That note was deleted.');return}
   const here=S.tab==='notes'&&S.note===src.n&&$('#nbody');
   if(!here){if(S.tab==='notes'&&S.note)closeNote(true);S.tab='notes';try{history.replaceState(null,'','#notes')}catch{}S.note=src.n;snd('page');render()}
+  if(lockedNow(src.n)){S.pendLink=src;return}
   const sp=[...document.querySelectorAll(`#nbody .nlink[data-l="${CSS.escape(src.l)}"]`)];
   if(!sp.length){scrollTo(0,0);return}
   setTimeout(()=>{sp[0].scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});sp.forEach(e=>{e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')})},here?0:120);
@@ -1254,7 +1284,7 @@ function flushNote(){
   const s=$('#nsave');if(s){s.textContent='Saved';s.className='nsave';void s.offsetWidth;s.className='nsave ok'}
 }
 function closeNote(quiet){
-  if(!S.note)return;flushNote();const id=S.note,n=S.notes[id];NE=null;S.note=null;
+  if(!S.note)return;flushNote();const id=S.note,n=S.notes[id];NE=null;S.note=null;UNL.delete(id);
   if(n&&!String(n.title||'').trim()&&!String(n.prev||'').trim()&&!/<img\b/i.test(n.html||''))dropNote(id);
   if(!quiet){snd('back');S.nAnim=1;render()}
 }
@@ -1317,6 +1347,11 @@ document.addEventListener('click',e=>{
   else if(a==='copy')openCopy();
   else if(a==='newnote')newNote(b);
   else if(a==='npin'){pinNote(b.dataset.id)}
+  else if(a==='ntags')openNoteTags(S.note);
+  else if(a==='ntagman')openNTag(null,null);
+  else if(a==='ntagf'){const t=b.dataset.t||'';if((S.prefs.noteTag||'')!==t){snd('tab');setPrefs({noteTag:t},1);S.nAnim=1;render()}}
+  else if(a==='nlock')lockNote();
+  else if(a==='pinforgot')forgotPin();
   else if(a==='opennote'){flushNote();S.note=b.dataset.id;snd('page');render();scrollTo(0,0)}
   else if(a==='closenote')closeNote();
   else if(a==='delnote')delNote();
@@ -1560,6 +1595,111 @@ const PIN_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1a1 1
 function pinNote(id){const n=S.notes[id];if(!n)return;const on=!n.pin;flushNote();saveNote(id,{...S.notes[id],pin:on?Date.now():0});snd(on?'soft':'back');S.nAnim=0;
   const ed=$('#ned');if(ed){const b=$('#npin');if(b){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Unpin note':'Pin note')}}else render();
   toast(on?'Pinned to the top of Notes.':'Unpinned.')}
+/* ---------- note tags (their own list, separate from to-do types) ---------- */
+const TAG_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>';
+const ntagsOf=n=>(n&&n.tags||[]).filter(t=>S.ntags[t]);
+const tagPill=t=>`<span class="ntg" style="--tc:${hex(S.ntags[t].color)||'var(--c1)'}">${esc(S.ntags[t].name)}</span>`;
+const noteTagRow=n=>ntagsOf(n).map(tagPill).join('')+`<button type="button" class="ntgadd" data-act="ntags">${TAG_IC}${ntagsOf(n).length?'Tags':'Add tag'}</button>`;
+function setNoteTags(id,tags){flushNote();saveNote(id,{...S.notes[id],tags});const r=$('#ntagrow');if(r&&S.note===id)r.innerHTML=noteTagRow(S.notes[id])}
+function openNoteTags(id){
+  const n=S.notes[id];if(!n)return;
+  const chips=()=>{const on=new Set(ntagsOf(S.notes[id]));const ids=Object.keys(S.ntags).sort((a,b)=>String(S.ntags[a].name).localeCompare(String(S.ntags[b].name)));
+    return ids.length?ids.map(t=>`<button type="button" class="tchip" data-nt="${esc(t)}" aria-pressed="${on.has(t)}" style="--tc:${hex(S.ntags[t].color)||'var(--c1)'}"><i></i>${esc(S.ntags[t].name)}</button>`).join(''):'<p class="note" style="margin:0">No note tags yet. Make one below.</p>'};
+  openSheet(`<h2>Tags for this note</h2><p class="note" style="margin-top:-4px">Note tags are their own list, separate from to-do types. Tap to add or remove.</p>
+  <div class="ntsel" id="nt-sel">${chips()}</div>
+  <form id="nt-new" class="row" style="align-items:center"><input class="in" id="nt-name" maxlength="30" placeholder="New tag, e.g. Ideas, Journal" aria-label="New tag name"><button class="btn" type="submit" style="flex:0 0 auto">Add</button></form>
+  <div class="acts"><button class="btn pri" type="button" id="nt-done">Done</button><button class="btn" type="button" id="nt-man">Edit tags</button></div>`,()=>{
+    const paint=()=>{$('#nt-sel').innerHTML=chips()};
+    $('#nt-sel').onclick=e=>{const b=e.target.closest('[data-nt]');if(!b)return;const t=b.dataset.nt,cur=ntagsOf(S.notes[id]),on=cur.includes(t);
+      setNoteTags(id,on?cur.filter(x=>x!==t):[...cur,t]);snd(on?'back':'soft');paint()};
+    $('#nt-new').onsubmit=e=>{e.preventDefault();const name=$('#nt-name').value.trim().slice(0,30);if(!name){$('#nt-name').focus();return}
+      let t=Object.keys(S.ntags).find(x=>String(S.ntags[x].name).toLowerCase()===name.toLowerCase());
+      if(!t){t=uid('g');save('ntags',t,{name,color:TCOL[Object.keys(S.ntags).length%TCOL.length],created:Date.now()})}
+      const cur=ntagsOf(S.notes[id]);if(!cur.includes(t))setNoteTags(id,[...cur,t]);$('#nt-name').value='';snd('chime');paint()};
+    $('#nt-done').onclick=()=>{snd('soft');closeSheet()};
+    $('#nt-man').onclick=()=>openNTag(null,()=>openNoteTags(id));
+  });
+}
+function openNTag(editId,back){
+  let color=editId?hex(S.ntags[editId]?.color)||TCOL[0]:TCOL[Object.keys(S.ntags).length%TCOL.length],confirm=false;
+  const t=editId?S.ntags[editId]:{name:''},again=()=>openNTag(null,back);
+  const list=Object.keys(S.ntags).sort((a,b)=>String(S.ntags[a].name).localeCompare(String(S.ntags[b].name)));
+  openSheet(`<form id="fNTag"><h2>${editId?'Edit tag':'Note tags'}</h2>
+  ${editId?'':`<div class="tlist">${list.length?list.map(i=>`<button type="button" class="tchip" data-g="${esc(i)}" style="--tc:${hex(S.ntags[i].color)||'var(--c1)'}"><i></i>${esc(S.ntags[i].name)} <span class="cnt" style="opacity:.6;font-weight:500">${Object.values(S.notes).filter(n=>(n.tags||[]).includes(i)).length}</span></button>`).join(''):'<p class="empty">No note tags yet.</p>'}</div><p class="note" style="margin:-6px 0 12px">Tap a tag to rename, recolor or delete it, or make a new one below. These are only for notes.</p>`}
+  <div class="f"><label for="g-name">${editId?'Name':'New tag name'}</label><input class="in" id="g-name" maxlength="30" value="${esc(t.name)}" placeholder="e.g. Ideas, Journal, Recipes"></div>
+  <div class="f"><span class="lab">Color</span><div class="sw" id="g-col">${TCOL.map(c=>`<button type="button" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c===color}" style="background:${c}"></button>`).join('')}<input type="color" id="g-custom" value="${color}" aria-label="Custom color"></div></div>
+  <div class="acts"><button class="btn pri" type="submit">${editId?'Save':'Add tag'}</button><button class="btn" type="button" id="g-cancel">${back||editId?'Back':'Close'}</button>${editId?'<button class="btn del" type="button" id="g-del">Delete</button>':''}</div></form>`,()=>{
+    const paint=()=>sheet.querySelectorAll('#g-col [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===color));
+    $('#g-col').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;color=b.dataset.c;$('#g-custom').value=color;paint()};
+    $('#g-custom').oninput=e=>{color=e.target.value;paint()};
+    sheet.querySelectorAll('.tlist [data-g]').forEach(b=>b.onclick=()=>openNTag(b.dataset.g,back));
+    $('#g-cancel').onclick=()=>{snd('back');editId?again():back?back():closeSheet()};
+    if(editId)$('#g-del').onclick=e=>{if(!confirm){confirm=true;e.target.textContent='Tap again to delete';return}const old=S.ntags[editId];remove('ntags',editId);
+      if(S.prefs.noteTag===editId)setPrefs({noteTag:''},1);const r=$('#ntagrow');if(r&&S.note)r.innerHTML=noteTagRow(S.notes[S.note]);
+      again();toast('Tag deleted. Notes keep their text, just not this tag.',()=>{save('ntags',editId,old);const r=$('#ntagrow');if(r&&S.note)r.innerHTML=noteTagRow(S.notes[S.note])})};
+    $('#fNTag').onsubmit=e=>{e.preventDefault();const name=$('#g-name').value.trim();if(!name){$('#g-name').focus();return}
+      const gid=editId||uid('g');save('ntags',gid,{name,color:hex(color)||TCOL[0],created:t.created||Date.now()});snd('chime');toast(editId?'Tag saved.':`Added “${name}”.`);
+      const r=$('#ntagrow');if(r&&S.note)r.innerHTML=noteTagRow(S.notes[S.note]);again()};
+  });
+}
+/* ---------- note lock: one PIN for every locked note. A privacy screen inside the app, not encryption. ---------- */
+const LOCK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const UNLOCK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>';
+const UNL=new Set();let PINF={n:0,until:0};
+const lockedNow=id=>!!(S.notes[id]&&S.notes[id].lock&&S.prefs.npin&&!UNL.has(id));
+async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aero-pin:'+salt+':'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinOk(pin){const p=S.prefs.npin;return !!(p&&p.h&&await pinHash(pin,p.s)===p.h)}
+const PIN_IN=(id,lab,ph)=>`<input class="in pinin" id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${ph||'••••'}" aria-label="${lab}">`;
+function lockView(n){
+  return `<div class="nlockv" id="nlockv"><div class="ntop glass"><div class="nbar"><button class="pill" data-act="closenote">‹ Notes</button></div></div>
+<section class="panel glass nlockp"><div class="nlk-ic">${LOCK_IC}</div><h2>${esc(n.title||'Untitled note')}</h2><p class="note" style="margin:0">This note is locked. Enter your PIN to open it.</p>
+<form class="pinf" id="nlockf">${PIN_IN('nlockin','PIN')}<button class="btn pri" type="submit">Unlock</button></form><p class="pinerr" id="nlockerr" aria-live="polite"></p><button type="button" class="linkb" data-act="pinforgot">Forgot PIN?</button></section></div>`}
+function bindLock(){
+  const f=$('#nlockf'),inp=$('#nlockin'),err=$('#nlockerr');if(!f)return;setTimeout(()=>inp.focus(),60);
+  f.onsubmit=async e=>{e.preventDefault();const id=S.note;
+    if(Date.now()<PINF.until){err.textContent=`Too many tries. Wait ${Math.ceil((PINF.until-Date.now())/1000)} s.`;return}
+    if(await pinOk(inp.value)){PINF={n:0,until:0};UNL.add(id);snd('chime');render();scrollTo(0,0);const pl=S.pendLink;S.pendLink=null;if(pl&&pl.n===id)goNote(pl);return}
+    PINF.n++;if(PINF.n>=5)PINF.until=Date.now()+30000*Math.pow(2,PINF.n-5);
+    err.textContent=PINF.until>Date.now()?'Too many tries. Wait 30 s, then try again.':'Wrong PIN.';inp.value='';snd('back');
+    const p=f.closest('.nlockp');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');inp.focus()};
+}
+/* pick a new PIN (twice), then carry on */
+function setPinSheet(after,back,title){
+  openSheet(`<form id="fPin"><h2>${title||'Choose a note PIN'}</h2><p class="note" style="margin-top:-4px">4 to 8 digits. You’ll use it to open every locked note, on all your devices.</p>
+  <div class="f"><label for="p-a">New PIN</label>${PIN_IN('p-a','New PIN')}</div><div class="f"><label for="p-b">Type it again</label>${PIN_IN('p-b','Repeat the PIN')}</div><p class="pinerr" id="p-err" aria-live="polite"></p>
+  <div class="acts"><button class="btn pri" type="submit">Save PIN</button><button class="btn" type="button" id="p-x">${back?'Back':'Cancel'}</button></div></form>`,()=>{
+    $('#p-x').onclick=()=>{snd('back');back?back():closeSheet()};
+    $('#fPin').onsubmit=async e=>{e.preventDefault();const a=$('#p-a').value,b=$('#p-b').value,er=$('#p-err');
+      if(!/^\d{4,8}$/.test(a)){er.textContent='Use 4 to 8 digits.';return}if(a!==b){er.textContent='Those two don’t match.';$('#p-b').value='';$('#p-b').focus();return}
+      const salt=uid('s');setPrefs({npin:{s:salt,h:await pinHash(a,salt)}},1);PINF={n:0,until:0};snd('chime');closeSheet();toast('PIN saved.');after&&after()}});
+}
+function changePin(back){
+  openSheet(`<form id="fPinC"><h2>Change PIN</h2><div class="f"><label for="p-old">Current PIN</label>${PIN_IN('p-old','Current PIN')}</div><p class="pinerr" id="p-cerr" aria-live="polite"></p>
+  <div class="acts"><button class="btn pri" type="submit">Next</button><button class="btn" type="button" id="p-cx">Back</button></div></form>`,()=>{
+    $('#p-cx').onclick=()=>{snd('back');back?back():closeSheet()};
+    $('#fPinC').onsubmit=async e=>{e.preventDefault();const er=$('#p-cerr');if(Date.now()<PINF.until){er.textContent='Too many tries. Wait a bit, then try again.';return}
+      if(!await pinOk($('#p-old').value)){PINF.n++;if(PINF.n>=5)PINF.until=Date.now()+30000*Math.pow(2,PINF.n-5);er.textContent='Wrong PIN.';$('#p-old').value='';snd('back');return}
+      setPinSheet(back,back,'Choose a new PIN')}});
+}
+/* forgot the PIN: prove it's you with the account password, then pick a new one */
+function forgotPin(back){
+  if(!user||!user.email){toast('Without a signed-in account the PIN can’t be reset.');return}
+  openSheet(`<form id="fPinF"><h2>Forgot PIN</h2><p class="note" style="margin-top:-4px">Enter the password for <b>${esc(user.email)}</b> to choose a new PIN.</p>
+  <div class="f"><label for="p-pw">Account password</label><input class="in" id="p-pw" type="password" autocomplete="current-password"></div><p class="pinerr" id="p-ferr" aria-live="polite"></p>
+  <div class="acts"><button class="btn pri" type="submit">Continue</button><button class="btn" type="button" id="p-fx">${back?'Back':'Cancel'}</button></div></form>`,()=>{
+    $('#p-fx').onclick=()=>{snd('back');back?back():closeSheet()};
+    $('#fPinF').onsubmit=async e=>{e.preventDefault();const er=$('#p-ferr');er.textContent='Checking…';
+      try{await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,$('#p-pw').value));er.textContent='';setPinSheet(()=>{if(S.note&&S.notes[S.note]?.lock){UNL.add(S.note);render()}},back,'Choose a new PIN')}
+      catch(x){er.textContent=/wrong-password|invalid-credential|invalid-login/.test(String(x&&x.code))?'That password isn’t right.':'Couldn’t check that. Are you online?'}}});
+}
+function lockNote(){
+  const id=S.note,n=S.notes[id];if(!n)return;
+  if(!S.prefs.npin){setPinSheet(()=>lockNote());return}
+  const on=!(n.lock);flushNote();saveNote(id,{...S.notes[id],lock:on});if(on)UNL.add(id);
+  const b=$('#nlock');if(b){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Unlock note':'Lock note with your PIN');b.innerHTML=on?LOCK_IC:UNLOCK_IC}
+  snd(on?'soft':'back');toast(on?'Locked. It will ask for your PIN next time you open it.':'Unlocked. Anyone using the app can open it now.')}
+/* leaving the app locks unlocked notes again, and hides an open one before the app switcher takes its picture */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!UNL.size)return;flushNote();const open=S.tab==='notes'&&S.note&&UNL.has(S.note);UNL.clear();if(open){NE=null;render()}});
 const NOTE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>';
 const stepRow=s=>`<li class="srow" data-s="${esc(s.id)}"><button type="button" class="chk sm" aria-pressed="${!!s.done}" aria-label="Step done" style="--tc:var(--c2)"></button><input class="in sin" value="${esc(s.t)}" maxlength="140" placeholder="A step, e.g. Pick a CPU" enterkeyhint="next" aria-label="Step"><button type="button" class="sx" aria-label="Remove step">×</button></li>`;
 const readSteps=()=>[...sheet.querySelectorAll('#f-steps .srow')].map(li=>({id:li.dataset.s,t:li.querySelector('.sin').value.trim().slice(0,140),done:li.querySelector('.chk').getAttribute('aria-pressed')==='true'})).filter(s=>s.t);
@@ -1710,6 +1850,7 @@ function openSettings(){
   <div class="row" style="align-items:center;margin-top:6px"><label style="flex:0 1 auto">Custom</label><input type="color" id="s-c1" value="${hex(p.c1)||DEF.c1}" aria-label="Main color"><input type="color" id="s-c2" value="${hex(p.c2)||DEF.c2}" aria-label="Second color"><button type="button" class="pill" id="s-tsave" style="flex:0 1 auto">Save as preset</button><button type="button" class="pill ndel" id="s-tdel" style="flex:0 1 auto" ${String(p.theme).startsWith('u:')?'':'hidden'}>Remove preset</button></div></div>
   <div class="f"><span class="lab">Background</span><div class="bgs" id="s-bg">${bgTiles()}</div><div class="row bgrow"><button type="button" class="pill" id="s-psave" hidden>Save photo as preset</button><button type="button" class="pill ndel" id="s-pdel" hidden>Remove photo preset</button></div><p class="note" id="s-pnote">Pick a wallpaper from your phone or PC. Save a photo as a preset to switch back to it any time.</p></div>
   <div class="f"><span class="lab">Pictures in notes</span><p class="note" style="margin:0" id="s-imgs">${(()=>{const[n,b]=imgUse();return n?`${n} ${n===1?'picture':'pictures'}, ${fmtBytes(b)}. The free plan holds about 1 GB, so there’s room for roughly ${Math.max(0,Math.floor((FREE_BYTES-b)/Math.max(1,b/n))).toLocaleString()} more like these.`:'Paste or drop a picture into a note, or use Aa → Picture. Big pictures are shrunk automatically (to about 350 KB) so the free plan’s 1 GB goes a long way.'})()}</p></div>
+  <div class="f"><span class="lab">Note lock</span>${S.prefs.npin?`<div class="row bgrow"><button type="button" class="pill" id="s-pinc">Change PIN</button><button type="button" class="pill" id="s-pinf">Forgot PIN</button></div>`:''}<p class="note" style="margin:4px 0 0">${S.prefs.npin?'Locked notes ask for this PIN each time you open them.':'Open a note and tap the lock at the top to lock it. You’ll choose a PIN the first time.'}</p></div>
   <div class="f"><label for="s-size">Text size: <span id="s-sv">${p.size}</span>px</label><input type="range" id="s-size" min="13" max="22" step="1" value="${p.size}"></div>
   <div class="f"><span class="lab">Font</span><div class="seg" id="s-font">${Object.entries(FONTS).map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${p.font===f}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div>
   <div class="f"><span class="lab">Sounds</span><div class="seg" id="s-snd"><button type="button" data-s="1" aria-pressed="${p.sound!==false}">On</button><button type="button" data-s="0" aria-pressed="${p.sound===false}">Off</button></div></div>
@@ -1718,6 +1859,8 @@ function openSettings(){
   ${user?`<div class="f"><span class="lab">Account</span><div class="acct"><b>${esc(user.email)}</b><button class="btn" type="button" id="s-out">Sign out</button></div><p class="note">${expAt()?`This device isn’t remembered: it signs out at ${esc(new Date(expAt()).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}.`:'This device stays signed in.'} Sign in with the same email on your phone and PC to share one planner.</p></div>`:hasCfg?'':'<div class="f"><span class="lab">Sync</span><p class="note" style="margin:0">Sync isn’t set up yet, so this planner is saved on this device only.</p></div>'}
   <div class="acts"><button class="btn pri" type="button" id="s-done">Done</button><button class="btn" type="button" id="s-reset">Reset look</button></div>`,()=>{
     const press=(sel,attr,v)=>sheet.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===v));
+    if($('#s-pinc'))$('#s-pinc').onclick=()=>changePin(openSettings);
+    if($('#s-pinf'))$('#s-pinf').onclick=()=>forgotPin(openSettings);
     const mineOn=()=>{$('#s-tdel').hidden=!String(S.prefs.theme).startsWith('u:')};
     $('#s-theme').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,u=t.startsWith('u:')?userThemes().find(x=>'u:'+x.id===t):null,pair=u?[u.c1,u.c2]:THEMES[t];if(!pair)return;
       const[c1,c2]=pair;snd('soft');setPrefs({theme:t,c1,c2},1);$('#s-c1').value=c1;$('#s-c2').value=c2;press('#s-theme button','t',t);mineOn()};
